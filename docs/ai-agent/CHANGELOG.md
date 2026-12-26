@@ -26,3 +26,9 @@
 - Tidak ada penggabungan otomatis; data lokal tidak dihapus sebelum impor terverifikasi dan dikonfirmasi.
 - Menambahkan ADR-010 dan memperbarui analisis PRD, arsitektur, database, task, dan progress.
 - Detail konflik impor ke household cloud yang sudah berisi data tetap terbuka.
+
+## 2026-12-27 — Household relationship decision
+- Pemilik produk menyetujui relasi many-to-many: satu akun dapat menjadi anggota beberapa Household dan satu Household dapat memiliki beberapa anggota.
+- Batas pembuatan/ownership Household mengikuti paket; rekomendasi awal Free maksimal satu dan Premium lebih dari satu. Batas keanggotaan tidak otomatis mengikuti batas pembuatan.
+- Menambahkan ADR-011 dan memperbarui analisis PRD, arsitektur, database blueprint, task, dan progress.
+- Detail entitlement, batas keanggotaan, role/permission, dan konflik import tetap terbuka.

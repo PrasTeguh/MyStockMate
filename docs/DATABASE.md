@@ -63,9 +63,25 @@ households ──< sync_operations
 items ──< item_images (optional)
 ```
 
-Relasi yang perlu diputuskan: apakah household lokal dibuat tanpa user cloud, dan bagaimana migrasinya saat pengguna mendaftar.
+Relasi akun-Household many-to-many disetujui melalui ADR-011. `household_members` merepresentasikan keanggotaan; user dapat tercatat pada banyak Household dan satu Household dapat memiliki banyak user. Batas pembuatan/ownership mengikuti entitlement paket (rekomendasi awal Free maksimal 1, Premium lebih dari 1), sedangkan batas keanggotaan tidak otomatis sama dan masih perlu ditetapkan. Household Guest/local tetap dapat beroperasi tanpa user cloud; migrasi ke cloud mengikuti ADR-010.
 
-## 5. Field inti (konseptual)
+## 5. Model Household dan membership (ADR-011)
+
+### `households`
+- `id`: UUID primary key.
+- `name`: nama Household.
+- `created_by_user_id`: user pembuat awal (nullable bila diperlukan untuk Household Guest/local; bukan pengganti membership).
+- `created_at`, `updated_at`, `deleted_at`.
+
+### `household_members`
+- `household_id`, `user_id`: foreign keys; pasangan menjadi unique key.
+- `role`: kandidat owner, admin, member, viewer; definisi izin tiap role belum final.
+- `status`: status undangan/keanggotaan; nilai final perlu disepakati.
+- `joined_at`, `created_at`, `updated_at`.
+
+Satu user dapat memiliki banyak baris `household_members` untuk Household berbeda; satu Household dapat memiliki banyak anggota. Batas pembuatan/ownership Household mengikuti entitlement paket, bukan dengan membatasi relasi membership. Rekomendasi awal: Free maksimal satu Household yang dibuat/dimiliki; Premium dapat membuat lebih dari satu. Batas ini tidak otomatis menjadi batas jumlah Household yang dapat diikuti. Validasi entitlement dilakukan di backend.
+
+## 6. Field inti (konseptual)
 
 ### items
 - id: UUID primary key.
@@ -149,7 +165,7 @@ Rekomendasi awal: saldo tersimpan pada items untuk pembacaan cepat, dengan setia
 - Catat versi schema yang diterapkan.
 - Perubahan schema harus menyertakan rencana kompatibilitas untuk versi client lama dan sinkronisasi offline.
 
-## 10. Hal yang belum diputuskan
+## 11. Hal yang belum diputuskan
 
 1. Model household cloud/family sharing serta kebijakan migrasi bila household cloud tujuan sudah memiliki data (pilihan import vs cloud kosong sudah disetujui).
 2. Apakah kategori bawaan global atau disalin per household.

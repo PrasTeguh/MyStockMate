@@ -103,8 +103,13 @@ Backend harus:
 - Sediakan penanganan kegagalan/rollback dan jelaskan jika household cloud tujuan sudah berisi data; kebijakan duplikasi/konflik perlu disepakati sebelum implementasi.
 - Pengguna harus diberi tahu dengan jelas konsekuensi kedua pilihan.
 
-### Model data
-Pisahkan `local_space_id`/identitas instalasi lokal dari `user_id` dan `household_id` cloud. Jangan memaksakan foreign key user cloud pada record lokal. Pemetaan lokal-ke-cloud dibuat saat proses migrasi/claim disetujui. Detail multi-member/family sharing tetap mengikuti entitlement dan keputusan produk terpisah.
+### Model akun dan Household (ADR-011)
+- Relasi akun dan Household bersifat many-to-many: satu akun dapat menjadi anggota beberapa Household, dan satu Household dapat memiliki beberapa anggota.
+- `household_members` menjadi relasi keanggotaan dan menyimpan role/izin anggota; user yang mengikuti Household bukan otomatis pemiliknya.
+- Batas jumlah Household yang dapat dibuat/dimiliki ditentukan oleh entitlement paket. Rekomendasi awal: Free maksimal 1 Household; Premium dapat membuat lebih dari 1 Household. Angka dan aturan entitlement harus divalidasi di backend.
+- Batas pembuatan/ownership tidak otomatis membatasi jumlah Household yang dapat diikuti melalui undangan. Batas keanggotaan dan izin tiap role masih perlu ditetapkan.
+- Inventaris, kategori, lokasi penyimpanan, daftar belanja, dan transaksi cloud di-scope ke `household_id`; akses diperiksa berdasarkan membership dan role.
+- Pisahkan `local_space_id`/identitas instalasi lokal dari `user_id` dan `household_id` cloud. Jangan memaksakan foreign key user cloud pada record lokal. Pemetaan lokal-ke-cloud dibuat saat proses migrasi/claim disetujui.
 
 ## 6. Offline-first dan sinkronisasi
 
@@ -169,6 +174,7 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - [x] Alur offline dan sinkronisasi awal dijelaskan.
 - [x] Data flow utama dijelaskan.
 - [x] Kebijakan Guest Mode dan kebutuhan login untuk layanan cloud disetujui.
-- [ ] Model household cloud dan proses migrasi data Guest disetujui.
+- [x] Model relasi Household many-to-many dan pembedaan batas pembuatan vs keanggotaan disetujui (ADR-011).
+- [ ] Detail entitlement, role/permission, dan konflik impor ke Household yang sudah berisi data ditetapkan.
 
-Status TASK-002: proposal arsitektur disusun; persetujuan final masih diperlukan.
+Status TASK-002: model relasi Household disetujui; detail teknis dan aturan domain lain masih perlu diselesaikan.
