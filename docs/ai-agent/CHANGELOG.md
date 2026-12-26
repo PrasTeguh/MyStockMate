@@ -39,3 +39,4 @@
 - Matriks role berlaku pada Free dan Premium; entitlement paket dipisahkan dari role.
 - Menetapkan prinsip minimal satu Owner, transfer ownership sebelum Owner keluar, backend-enforced authorization, dan pencatatan aktor transaksi stok.
 - Memperbarui keputusan, arsitektur, database blueprint, analisis PRD, task, dan progress.
+\n## 2026-12-27 — Core inventory business rules\n- Pemilik produk menyetujui aturan bisnis inti MVP melalui ADR-013.\n- Stok dan expiry dicatat per batch; Stock Out memakai FEFO sebagai default dengan pilihan manual dan konfirmasi khusus untuk batch kedaluwarsa.\n- Menetapkan Stock In, Stock Out, Adjustment absolute, larangan stok negatif, transaksi append-only dengan reversal, satuan dasar dan konversi terkurasi, serta arsip item yang memiliki riwayat.\n- Menambahkan `docs/BUSINESS_RULES.md` dan `docs/ADR-013-BUSINESS-RULES.md`; menyelaraskan blueprint database, arsitektur, keputusan, task, dan progress.\n

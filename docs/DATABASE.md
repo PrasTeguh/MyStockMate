@@ -39,7 +39,7 @@ Cloud D1 menyimpan data akun/household yang sudah terautentikasi. `user_id` dan 
 | household_members | Relasi user dan household serta role | Owner, Member, Viewer (ADR-012) |
 | categories | Kategori barang | Mendukung kategori bawaan dan custom |
 | storage_locations | Lokasi penyimpanan | Scope household |
-| items | Katalog barang dan saldo stok saat ini | Item ID, nama, kategori, satuan, minimum stock, harga, barcode, notes |
+| items | Katalog barang dan agregat saldo stok saat ini | Item ID, nama, kategori, satuan dasar, minimum stock, harga, barcode, notes |\n| item_batches | Saldo stok dan tanggal kedaluwarsa per batch | Satu item memiliki banyak batch; expiry_date nullable |\n| stock_transaction_batch_allocations | Rincian batch yang terpengaruh transaksi | Menyimpan batch dan kuantitas/delta per alokasi |
 | stock_transactions | Ledger perubahan stok | Stock In/Out, Purchase, Adjustment, Waste, Return |
 | shopping_lists | Daftar belanja | Scope household |
 | shopping_list_items | Baris barang belanja | Dapat merujuk item inventory |
@@ -55,7 +55,7 @@ users ──< household_members >── households
 households ──< categories
 households ──< storage_locations
 households ──< items >── categories
-items ──< stock_transactions
+items ──< item_batches\nitems ──< stock_transactions\nstock_transactions ──< stock_transaction_batch_allocations >── item_batches
 items ──< shopping_list_items >── shopping_lists
 households ──< shopping_lists
 users ──< subscriptions ──< entitlements
@@ -120,7 +120,7 @@ Satu user dapat memiliki banyak baris `household_members` untuk Household berbed
 - note: nullable.
 - actor_user_id: nullable untuk transaksi Guest lokal; wajib untuk transaksi cloud terautentikasi dan merekam user pelaku.
 
-Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuantitas positif tanpa membedakan arah perubahan. Definisikan aturan tiap transaction type sebelum implementasi.
+Setiap transaksi harus menyimpan delta yang jelas. Adjustment menetapkan jumlah akhir fisik per batch; Stock In/Out menggunakan kuantitas positif dengan arah yang ditentukan oleh tipe transaksi. Stock Out multi-batch menyimpan alokasi batch terpisah. Transaksi posted bersifat append-only; koreksi memakai reversal/koreksi baru.
 
 ### categories dan storage_locations
 - id, household_id, name, created_at, updated_at, deleted_at.
@@ -157,7 +157,7 @@ Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuanti
 
 Index final harus divalidasi dengan query nyata dan EXPLAIN; hindari index berlebihan.
 
-## 8. Konsistensi stok
+## 8. Konsistensi stok dan batch\n\n- Saldo batch adalah unit operasional utama untuk validasi ketersediaan.\n- `items.quantity` merupakan agregat seluruh saldo batch dan harus diperbarui atomik bersama batch dan ledger.\n- Stock Out default memakai FEFO: expiry_date terdekat lebih dahulu; batch tanpa tanggal berada setelah batch bertanggal. Batch kedaluwarsa tidak dialokasikan otomatis.\n- Pengguna dapat mengganti alokasi secara manual. Batch kedaluwarsa memerlukan peringatan dan konfirmasi.\n- Total alokasi harus sama dengan kuantitas Stock Out dan tidak boleh melebihi saldo tiap batch.\n- Perubahan batch, agregat item, dan ledger harus atomik pada IndexedDB maupun transaksi cloud.\n\n## 8. Konsistensi stok
 
 Saldo item harus konsisten dengan ledger transaksi. Dua pendekatan yang perlu dievaluasi:
 1. Menyimpan quantity sebagai saldo terdenormalisasi di items dan memperbaruinya atomik bersama ledger.
