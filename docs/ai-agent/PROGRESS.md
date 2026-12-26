@@ -5,7 +5,7 @@
 - Current Task: Penyelesaian keputusan teknis terbuka TASK-002 dan TASK-003
 
 ## Ringkasan
-Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; model database batch v0.3 disetujui secara konseptual melalui ADR-014; presisi kuantitas dan katalog satuan integer disetujui melalui ADR-015; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016 dan ADR-017.
+Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; model database batch v0.3 disetujui secara konseptual melalui ADR-014; presisi kuantitas dan katalog satuan integer disetujui melalui ADR-015; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016; reversal/koreksi disetujui melalui ADR-017.
 
 ## Task selesai
 - [x] TASK-001 — PRD Analysis.
@@ -14,7 +14,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 
 ## Sedang dikerjakan
 - [ ] TASK-002 — Technical Architecture: proposal tersedia; model relasi Household (ADR-011) dan tiga role dasar (ADR-012) disetujui; detail entitlement/batas keanggotaan dan aturan domain masih terbuka.
-- [ ] TASK-003 — Database Planning: model konseptual batch v0.3 dan DB-REC-01 s.d. DB-REC-05 disetujui melalui ADR-014; detail schema fisik, reversal edge cases, sync conflict, dan import mapping masih terbuka.
+- [ ] TASK-003 — Database Planning: model konseptual batch v0.3 dan DB-REC-01 s.d. DB-REC-05 disetujui melalui ADR-014; detail schema fisik, sync conflict, dan import mapping masih terbuka; reversal/koreksi telah ditetapkan melalui ADR-017.
 
 ## Berikutnya
 1. Pemilik produk meninjau pertanyaan teknis terbuka di `docs/PRD_ANALYSIS.md`.
@@ -48,14 +48,14 @@ CHECKPOINT — DATABASE-BATCH-MODEL-APPROVED
 - Task: TASK-003 — Database Planning.
 - Status: IN_PROGRESS; model konseptual batch disetujui melalui ADR-014, schema fisik belum final.
 - Keputusan: DB-REC-01 s.d. DB-REC-05 disetujui Product Owner pada 2026-12-27.
-- Next: bahas timezone, reversal edge cases, sync conflict, dan import mapping sebelum migration produksi.
+- Next: selesaikan sync conflict dan import mapping sebelum migration produksi.
 
 CHECKPOINT — PHASE-0-DOCUMENTATION
 - Task: dokumentasi fondasi Phase 0 disusun.
 - Files: docs/PRD_ANALYSIS.md, docs/DATABASE.md, docs/ARCHITECTURE.md, docs/ai-agent/*, README.md.
 - Tests: dokumen dan struktur GitHub berhasil diverifikasi; aplikasi belum diuji.
 - Next: review keputusan TASK-002/003.
-- Keputusan: ADR-008 — MVP subset Free Plan disetujui; ADR-009 — Guest Mode lokal tanpa login dan ADR-010 — pilihan import Guest atau mulai dengan cloud kosong dan ADR-011 — relasi akun-Household many-to-many dengan batas pembuatan berdasarkan paket dan ADR-012 — tiga role Household Owner/Member/Viewer dan ADR-013 — aturan bisnis inti stok/batch dan ADR-014 — model database batch konseptual, dan ADR-015 — presisi kuantitas/katalog unit dan ADR-016 — timezone/expiry disetujui (2026-12-27).
+- Keputusan: ADR-008 — MVP subset Free Plan disetujui; ADR-009 — Guest Mode lokal tanpa login dan ADR-010 — pilihan import Guest atau mulai dengan cloud kosong dan ADR-011 — relasi akun-Household many-to-many dengan batas pembuatan berdasarkan paket dan ADR-012 — tiga role Household Owner/Member/Viewer dan ADR-013 — aturan bisnis inti stok/batch dan ADR-014 — model database batch konseptual, dan ADR-015 — presisi kuantitas/katalog unit ADR-016 — timezone/expiry dan ADR-017 — reversal/koreksi disetujui (2026-12-27).
 - Commit Reference: 8ab02dba55874530b73d99e4773c979e8bb28378 (checkpoint sebelumnya).
 
 

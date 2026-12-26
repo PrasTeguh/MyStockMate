@@ -238,14 +238,12 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 
 ## 12. Hal yang masih terbuka
 
-1. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
-2. Jenis transaksi tambahan: waste, return, purchase.
-3. Strategi kategori bawaan global vs per Household.
-4. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
-5. Detail import mapping Guest ke Household yang sudah memiliki data.
-6. Retensi transaksi, outbox, dan audit.
-7. Apakah/ kapan agregat saldo item perlu cache untuk performa.
-
+1. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
+2. Model import Guest-to-cloud dan entitlement.
+3. Jenis transaksi tambahan: waste, return, purchase.
+4. Strategi kategori bawaan global vs per Household.
+5. Retensi transaksi, outbox, dan audit.
+6. Apakah/kapan agregat saldo item perlu cache untuk performa.
 
 ## 13. Kriteria penerimaan TASK-003
 
