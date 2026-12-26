@@ -119,7 +119,20 @@ Backend harus:
 - Semua endpoint memvalidasi role di backend; menyembunyikan kontrol pada UI bukan mekanisme keamanan. Operasi stok menyimpan identitas aktor untuk audit.
 - Pisahkan `local_space_id`/identitas instalasi lokal dari `user_id` dan `household_id` cloud. Jangan memaksakan foreign key user cloud pada record lokal. Pemetaan lokal-ke-cloud dibuat saat proses migrasi/claim disetujui.
 
-## 6. Domain stok, batch, dan kedaluwarsa\n\n- Saldo operasional dicatat per batch; total saldo item merupakan agregat semua batch.\n- Setiap batch dapat memiliki tanggal kedaluwarsa opsional.\n- Stock In menambah saldo batch; Adjustment menetapkan jumlah akhir fisik batch; Stock Out mengurangi satu atau beberapa batch. Stok negatif dilarang.\n- Stock Out menggunakan FEFO sebagai default: batch bertanggal paling dekat lebih dahulu, batch tanpa tanggal setelah batch bertanggal. Batch kedaluwarsa tidak dipilih otomatis.\n- Pengguna dapat mengubah alokasi secara manual; pemilihan batch kedaluwarsa memerlukan peringatan dan konfirmasi. UI harus menampilkan rincian alokasi sebelum menyimpan.\n- Transaksi yang sudah diposting bersifat append-only. Koreksi menggunakan reversal/koreksi baru.\n- Perubahan saldo batch, agregat item, rincian alokasi, dan ledger transaksi harus atomik di IndexedDB maupun D1.\n- Domain service menjadi tempat validasi aturan FEFO, stok tersedia, konversi satuan, dan permission.\n\n## 7. Offline-first dan sinkronisasi
+## 6. Domain stok, batch, dan kedaluwarsa
+
+- Saldo operasional dicatat per batch; total saldo item dihitung dari seluruh batch.
+- Tanggal kedaluwarsa opsional dan disimpan pada batch, bukan pada item.
+- Stock In menambah saldo batch; Adjustment menetapkan jumlah akhir fisik batch; Stock Out mengurangi satu atau beberapa batch.
+- Stock Out memakai FEFO sebagai default. Batch bertanggal terdekat didahulukan; batch tanpa tanggal ditempatkan setelah batch bertanggal. Batch expired tidak dipilih otomatis.
+- Pengguna dapat mengubah alokasi manual. Pemilihan batch expired memerlukan peringatan dan konfirmasi.
+- Setiap transaksi memiliki header dan satu atau beberapa batch entries yang menyimpan saldo sebelum, sesudah, dan delta.
+- Transaksi posted bersifat append-only; koreksi memakai reversal/koreksi baru.
+- Di IndexedDB, mutasi batch, header, entries, dan outbox harus berada dalam satu readwrite transaction. Di D1, mutasi dan ledger harus atomik.
+- Untuk MVP, rekomendasi database adalah menghitung agregat stok item dari batch, bukan menyimpan salinan quantity yang dapat drift.
+- Domain service menangani validasi FEFO, stok tersedia, konversi unit, dan permission.
+
+## 7. Offline-first dan sinkronisasi
 
 ### Operasi lokal
 1. UI mengirim command ke domain service.

@@ -5,7 +5,7 @@
 - Current Task: Review/approval TASK-002 dan TASK-003
 
 ## Ringkasan
-Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database perlu diselaraskan sebelum Phase 0 ditutup.
+Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; revisi database v0.2 mengusulkan saldo per batch sebagai sumber kebenaran dan memisahkan scope Guest dari Household cloud.
 
 ## Task selesai
 - [x] TASK-001 — PRD Analysis.
@@ -14,7 +14,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 
 ## Sedang dikerjakan
 - [ ] TASK-002 — Technical Architecture: proposal tersedia; model relasi Household (ADR-011) dan tiga role dasar (ADR-012) disetujui; detail entitlement/batas keanggotaan dan aturan domain masih terbuka.
-- [ ] TASK-003 — Database Planning: blueprint tersedia; relasi many-to-many (ADR-011) dan role Owner/Member/Viewer (ADR-012) dicatat; detail entitlement/batas keanggotaan masih perlu diselesaikan.
+- [ ] TASK-003 — Database Planning: blueprint v0.2 direvisi untuk batch, batch entries, FEFO, Guest/cloud scope, dan konsistensi transaksi; menunggu review Product Owner serta keputusan teknis terbuka.
 
 ## Berikutnya
 1. Pemilik produk meninjau pertanyaan teknis terbuka di `docs/PRD_ANALYSIS.md`.
@@ -31,7 +31,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 - Hosting frontend produksi belum dipilih.
 - Batas Free dan harga Premium masih hipotesis PRD.
 
-## Checkpoint terakhir
+## Checkpoint terakhir\nCHECKPOINT — DATABASE-BATCH-REVIEW\n- Task: TASK-003 — Database Planning.\n- Status: IN_PROGRESS; proposal database v0.2 dibuat, belum disetujui Product Owner.\n- Perubahan: desain batch, batch transaction entries, FEFO, pemisahan Guest/local scope dan cloud Household, serta rekomendasi tidak menyimpan agregat quantity item sebagai sumber kebenaran kedua.\n- Next: minta persetujuan atas model batch dan keputusan teknis terbuka sebelum schema/migration produksi.\n
 CHECKPOINT — PHASE-0-DOCUMENTATION
 - Task: dokumentasi fondasi Phase 0 disusun.
 - Files: docs/PRD_ANALYSIS.md, docs/DATABASE.md, docs/ARCHITECTURE.md, docs/ai-agent/*, README.md.

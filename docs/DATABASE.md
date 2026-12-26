@@ -1,197 +1,251 @@
 # Database Blueprint MyStockMate
 
-- Versi: 0.1 (proposal Phase 0)
-- Status: Draft untuk review; belum menjadi migration produksi.
-- Sumber: PRD MyStockMate.md v3.0 dan analisis kebutuhan.
+- Versi: 0.2 — revisi desain batch
+- Status: PROPOSAL UNTUK REVIEW; belum disetujui sebagai schema final dan belum menjadi migration produksi.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-013, dan `docs/BUSINESS_RULES.md`.
 
-## 1. Prinsip
+## 1. Tujuan dan prinsip
 
-- IndexedDB menjadi penyimpanan operasional lokal untuk PWA.
-- Cloudflare D1 menjadi database relasional cloud.
-- Gunakan UUID yang dibuat client untuk entity yang perlu dibuat offline.
-- Simpan timestamp UTC dalam format ISO-8601 atau integer epoch secara konsisten; format final ditentukan saat implementasi.
-- Pisahkan katalog item dari transaksi perubahan stok.
-- Gunakan foreign key dan constraint di D1.
-- Semua operasi sinkronisasi harus idempotent.
-- Perubahan stok dan catatan transaksi harus atomik.
-- Hindari hard delete untuk transaksi audit; gunakan status/soft delete untuk entity yang perlu disinkronkan.
+- IndexedDB menjadi penyimpanan operasional untuk Guest dan cache/offline workspace cloud.
+- Cloudflare D1 menjadi penyimpanan relasional cloud.
+- UUID dibuat client-side untuk record yang harus dapat dibuat offline.
+- Saldo operasional disimpan pada tingkat batch; saldo item adalah agregat batch.
+- Stock transactions adalah ledger append-only. Koreksi menggunakan reversal/koreksi baru.
+- Perubahan saldo batch dan penulisan ledger harus atomik.
+- Operasi yang dapat dikirim ulang memiliki operation ID/idempotency key.
+- Jangan membuat migration produksi sebelum proposal ini dan aturan scope Guest/cloud disetujui.
 
-## 2. Model penyimpanan lokal Guest dan cloud
+## 2. Dua jenis data scope: Guest dan Cloud
+
+Guest tidak mempunyai `household_id` cloud dan tidak boleh membutuhkan `user_id`.
 
 ### IndexedDB lokal
-Setiap instalasi aplikasi memiliki ruang data lokal yang tidak bergantung pada akun. Kandidat metadata:
-- `local_space_id`: UUID yang dibuat client untuk ruang data lokal.
-- `installation_id`: identitas instalasi/perangkat untuk diagnostik dan pengelolaan sync (bukan kredensial autentikasi).
-- `schema_version`: versi schema lokal untuk migrasi IndexedDB.
-- `cloud_household_id`: nullable; hanya diisi setelah pengguna memilih dan menyelesaikan proses koneksi/migrasi ke household cloud.
 
-Record inventory, categories, storage locations, shopping lists, dan stock transactions milik Guest di-scope ke `local_space_id`. Tidak boleh ada constraint yang mensyaratkan `user_id` cloud agar data lokal dapat dibuat atau dibaca. UUID client-generated memungkinkan operasi offline.
+Record Guest diberi `local_space_id` sebagai scope. Metadata lokal:
+- `local_space_id`: UUID ruang data lokal.
+- `installation_id`: identitas instalasi untuk diagnostik/sync, bukan kredensial.
+- `schema_version`: versi schema IndexedDB.
+- `cloud_household_id`: nullable, hanya untuk koneksi workspace cloud.
 
-### Database cloud
-Cloud D1 menyimpan data akun/household yang sudah terautentikasi. `user_id` dan `household_id` cloud hanya berlaku untuk data yang sudah di-claim/sync ke cloud. Pemetaan dari local record ID ke cloud record ID perlu stabil dan idempotent. Proses migrasi harus mencatat status batch/import dan operation ID agar dapat dilanjutkan setelah kegagalan tanpa membuat duplikasi. Pilihan “mulai dengan data cloud kosong” tidak mengirim record lokal ke D1; data lokal tetap berada di IndexedDB.
+Record cloud yang di-cache di IndexedDB tetap mempertahankan `household_id`; jangan mengubahnya menjadi Guest scope.
 
-## 3. Kandidat entity
+### Cloud D1
 
-| Entity | Tujuan | Catatan |
+Record cloud menggunakan `household_id` sebagai tenant scope. Backend wajib memverifikasi bahwa aktor adalah anggota Household dan memiliki role yang sesuai.
+
+### Rekomendasi bentuk scope
+
+Jangan memaksakan satu kolom nullable `household_id` untuk seluruh record Guest dan Cloud. Repository lokal dapat memakai `local_space_id` untuk Guest dan `household_id` untuk workspace cloud. D1 hanya menyimpan data cloud dan menggunakan `household_id`. Pada proses migrasi Guest, gunakan mapping ID sumber ke ID tujuan dan operation ID yang idempotent.
+
+## 3. Entitas dan relasi inti
+
+| Entitas | Fungsi | Relasi penting |
 |---|---|---|
-| users | Identitas akun cloud | Detail provider/login belum diputuskan |
-| households | Ruang lingkup kepemilikan inventaris | Model lokal/guest perlu keputusan |
-| household_members | Relasi user dan household serta role | Owner, Member, Viewer (ADR-012) |
-| categories | Kategori barang | Mendukung kategori bawaan dan custom |
-| storage_locations | Lokasi penyimpanan | Scope household |
-| items | Katalog barang dan agregat saldo stok saat ini | Item ID, nama, kategori, satuan dasar, minimum stock, harga, barcode, notes |\n| item_batches | Saldo stok dan tanggal kedaluwarsa per batch | Satu item memiliki banyak batch; expiry_date nullable |\n| stock_transaction_batch_allocations | Rincian batch yang terpengaruh transaksi | Menyimpan batch dan kuantitas/delta per alokasi |
-| stock_transactions | Ledger perubahan stok | Stock In/Out, Purchase, Adjustment, Waste, Return |
-| shopping_lists | Daftar belanja | Scope household |
-| shopping_list_items | Baris barang belanja | Dapat merujuk item inventory |
-| sync_operations | Idempotency/acknowledgement operasi cloud | operation_id unik per scope |
-| subscriptions | Status langganan terverifikasi | Backend authoritative |
-| entitlements | Hak akses fitur | Jangan dipercaya dari client |
-| item_images (opsional) | Metadata objek gambar | File dapat disimpan di R2 |
+| users | Identitas akun cloud | household_members, subscriptions |
+| households | Workspace cloud | household_members, items, categories, locations |
+| household_members | Keanggotaan dan role | users, households |
+| categories | Kategori item | items |
+| storage_locations | Lokasi penyimpanan | items |
+| items | Katalog barang dan metadata | item_batches, stock_transactions |
+| item_batches | Saldo dan expiry per batch | items, batch transaction entries |
+| stock_transactions | Header ledger transaksi | items, users, batch entries |
+| stock_transaction_batch_entries | Dampak transaksi pada batch | stock_transactions, item_batches |
+| shopping_lists | Daftar belanja | shopping_list_items |
+| shopping_list_items | Baris daftar belanja | shopping_lists, optional items |
+| sync_operations | Idempotency dan acknowledgement | household/local scope |
+| subscriptions / entitlements | Paket dan hak fitur | users |
+| item_images (opsional) | Metadata gambar | items |
 
-## 4. Relasi konseptual
+### ERD konseptual
 
 ```text
-users ──< household_members >── households
-households ──< categories
-households ──< storage_locations
+households ──< household_members >── users
 households ──< items >── categories
-items ──< item_batches\nitems ──< stock_transactions\nstock_transactions ──< stock_transaction_batch_allocations >── item_batches
+households ──< items >── storage_locations
+items ──< item_batches
+items ──< stock_transactions
+stock_transactions ──< stock_transaction_batch_entries >── item_batches
 items ──< shopping_list_items >── shopping_lists
 households ──< shopping_lists
-users ──< subscriptions ──< entitlements
-households ──< sync_operations
-items ──< item_images (optional)
+users ──< subscriptions / entitlements
 ```
 
-Relasi akun-Household many-to-many disetujui melalui ADR-011. `household_members` merepresentasikan keanggotaan; user dapat tercatat pada banyak Household dan satu Household dapat memiliki banyak user. Batas pembuatan/ownership mengikuti entitlement paket (rekomendasi awal Free maksimal 1, Premium lebih dari 1), sedangkan batas keanggotaan tidak otomatis sama dan masih perlu ditetapkan. Household Guest/local tetap dapat beroperasi tanpa user cloud; migrasi ke cloud mengikuti ADR-010.
+Untuk Guest, relasi bisnis yang sama disimpan di IndexedDB dan di-scope dengan `local_space_id`; tidak ada user cloud atau Household cloud palsu yang dibuat hanya demi memenuhi foreign key.
 
-## 5. Model Household dan membership (ADR-011)
+## 4. Desain tabel
 
-### `households`
+Field berikut bersifat konseptual. Tipe SQL, presisi decimal, dan nama index final ditetapkan setelah review.
+
+### `items`
+
 - `id`: UUID primary key.
-- `name`: nama Household.
-- `created_by_user_id`: user pembuat awal (nullable bila diperlukan untuk Household Guest/local; bukan pengganti membership).
-- `created_at`, `updated_at`, `deleted_at`.
+- `household_id`: scope cloud; wajib di D1.
+- `local_space_id`: scope Guest pada IndexedDB; tidak digunakan sebagai tenant cloud.
+- `name`: wajib.
+- `category_id`: nullable.
+- `storage_location_id`: nullable.
+- `base_unit_code`: satuan dasar item, wajib.
+- `minimum_stock_base`: minimum stok dalam satuan dasar, default 0.
+- `purchase_price_minor`, `currency_code`: opsional.
+- `barcode`, `notes`: opsional.
+- `created_at`, `updated_at`, `archived_at`.
 
-### `household_members`
-- `household_id`, `user_id`: foreign keys; pasangan menjadi unique key.
-- `role`: enum `owner`, `member`, `viewer` (ADR-012); validasi nilai dilakukan di service dan database.
-- `status`: status undangan/keanggotaan; nilai final perlu disepakati.
-- `invited_by_user_id`: nullable FK ke user pengundang bila diperlukan untuk audit undangan.
-- `joined_at`, `created_at`, `updated_at`.
+**Keputusan desain yang direkomendasikan:** jangan menyimpan `quantity` agregat yang dapat diedit pada `items` untuk MVP. Hitung total stok dengan menjumlahkan saldo batch. Ini menghindari dua sumber kebenaran dan risiko drift. Jika profiling kelak menunjukkan kebutuhan cache agregat, tambahkan sebagai nilai turunan yang diperbarui atomik dan dapat direkonsiliasi.
 
-Satu user dapat memiliki banyak baris `household_members` untuk Household berbeda; satu Household dapat memiliki banyak anggota. Batas pembuatan/ownership Household mengikuti entitlement paket, bukan dengan membatasi relasi membership. Rekomendasi awal: Free maksimal satu Household yang dibuat/dimiliki; Premium dapat membuat lebih dari satu. Batas ini tidak otomatis menjadi batas jumlah Household yang dapat diikuti. Validasi entitlement dilakukan di backend.
+### `item_batches`
 
-### Role dan batas permission (ADR-012)
-- `owner`: seluruh permission, termasuk menghapus inventaris, mengelola membership/role, pengaturan, penghapusan Household, dan transfer ownership.
-- `member`: read/create/update inventaris, transaksi Stock In/Out/Adjustment, pengelolaan Shopping List, dan baca riwayat transaksi; tidak boleh menghapus inventaris atau mengelola Household/membership.
-- `viewer`: read-only untuk inventaris, status stok, Shopping List, dan riwayat transaksi.
-- Role yang sama berlaku pada Free dan Premium. Hak fitur/kuota paket dikelola terpisah melalui entitlements.
-- Household cloud harus selalu memiliki minimal satu Owner. Owner harus mentransfer ownership sebelum keluar; hanya Owner dapat mengundang/menghapus anggota atau mengubah role.
-- Backend wajib memeriksa role pada setiap operasi. `stock_transactions.actor_user_id` mencatat user yang melakukan perubahan; riwayat transaksi tidak dihapus ketika membership dicabut.
+- `id`: UUID primary key.
+- `item_id`: FK ke items.
+- `batch_code`: kode produsen/pemasok, nullable.
+- `expiry_date`: DATE nullable.
+- `quantity_base`: saldo batch dalam satuan dasar item; CHECK >= 0.
+- `created_at`, `updated_at`, `archived_at` bila lifecycle batch memerlukannya.
 
-## 6. Field inti (konseptual)
+Setiap item dapat memiliki banyak batch. ID internal batch selalu unik. `batch_code` bukan primary key dan tidak diasumsikan unik secara global. Tanggal kedaluwarsa disimpan per batch. Batch tanpa tanggal tetap valid.
 
-### items
-- id: UUID primary key.
-- household_id: UUID, required setelah model household disepakati.
-- name: text, required.
-- category_id: UUID, nullable jika kategori belum dipilih.
-- storage_location_id: UUID, nullable.
-- quantity: numeric/decimal, default 0, tidak boleh negatif kecuali adjustment khusus disepakati.
-- unit: text/code, required.
-- minimum_stock: numeric/decimal, default 0.
-- purchase_price_minor: integer nullable (nilai dalam satuan minor mata uang).
-- currency_code: ISO currency code bila harga disimpan.
-- expiry_date: date nullable (MVP per item masih perlu persetujuan).
-- barcode: text nullable.
-- notes: text nullable.
-- created_at, updated_at: timestamp.
-- deleted_at: nullable timestamp untuk soft delete/sync.
+### `stock_transactions`
 
-### stock_transactions
-- id: UUID primary key.
-- household_id, item_id: foreign keys.
-- operation_id: UUID unik untuk idempotency.
-- type: enum terkontrol (stock_in, stock_out, purchase, adjustment, waste, return).
-- quantity_delta: signed decimal; arti tanda harus konsisten.
-- unit: unit pada saat transaksi.
-- occurred_at, created_at: timestamp.
-- note: nullable.
-- actor_user_id: nullable untuk transaksi Guest lokal; wajib untuk transaksi cloud terautentikasi dan merekam user pelaku.
+Header satu aksi bisnis untuk satu item:
+- `id`: UUID primary key.
+- `household_id` pada cloud; scope Guest berasal dari local workspace.
+- `item_id`: FK ke items.
+- `operation_id`: idempotency key unik dalam scope yang ditentukan.
+- `type`: MVP minimal `stock_in`, `stock_out`, `adjustment`, `reversal`.
+- `reversal_of_transaction_id`: nullable self-reference untuk reversal.
+- `occurred_at`, `created_at`: waktu kejadian dan waktu pencatatan.
+- `note`: nullable.
+- `actor_user_id`: nullable untuk Guest; wajib pada transaksi cloud yang dilakukan user terautentikasi.
 
-Setiap transaksi harus menyimpan delta yang jelas. Adjustment menetapkan jumlah akhir fisik per batch; Stock In/Out menggunakan kuantitas positif dengan arah yang ditentukan oleh tipe transaksi. Stock Out multi-batch menyimpan alokasi batch terpisah. Transaksi posted bersifat append-only; koreksi memakai reversal/koreksi baru.
+Satu header transaksi merujuk satu item. Stock Out satu aksi dapat memengaruhi beberapa batch melalui beberapa baris batch entry. Jenis tambahan seperti waste, return, dan purchase belum ditetapkan sebagai tipe transaksi tersendiri.
 
-### categories dan storage_locations
-- id, household_id, name, created_at, updated_at, deleted_at.
-- Kategori bawaan dapat ditandai system_default; aturan edit/hapus perlu ditetapkan.
+### `stock_transaction_batch_entries`
 
-### shopping_lists dan shopping_list_items
-- Daftar: id, household_id, title, status, created_at, updated_at.
-- Baris: id, shopping_list_id, item_id nullable, item_name_snapshot, quantity, unit, is_checked, created_at, updated_at.
-- Snapshot nama/unit menjaga daftar tetap bermakna jika item katalog berubah atau dihapus.
+Satu baris untuk setiap batch yang berubah:
+- `id`: UUID primary key.
+- `stock_transaction_id`: FK ke header transaksi.
+- `item_batch_id`: FK ke batch.
+- `quantity_before_base`: saldo batch sebelum mutasi.
+- `quantity_after_base`: saldo batch setelah mutasi.
+- `quantity_delta_base`: perubahan bertanda, harus sama dengan after - before.
+- `created_at`.
 
-## 6. Primary key dan constraint
+Aturan:
+- Stock In: after = before + jumlah masuk.
+- Stock Out: after = before - jumlah keluar.
+- Adjustment: after = jumlah fisik yang dimasukkan pengguna; delta dihitung sistem.
+- Reversal: membuat dampak kebalikan yang valid terhadap saldo saat ini; tidak menghapus baris transaksi asal.
+- CHECK before >= 0 dan after >= 0.
+- Untuk Stock Out multi-batch, jumlah pengurangan seluruh entry harus sama dengan jumlah yang diminta pada header.
+- Batch yang dirujuk harus milik item yang sama dengan header transaksi; validasi wajib di domain service dan backend.
 
-- UUID sebagai primary key lintas perangkat agar record dapat dibuat offline tanpa meminta ID server.
-- UNIQUE(operation_id) untuk idempotency operasi transaksi/sinkronisasi, dengan scope unik yang disepakati.
-- Foreign key untuk household, item, category, storage location, dan shopping list.
-- CHECK quantity >= 0 untuk saldo item jika aturan bisnis mengizinkan; adjustment harus menggunakan transaksi koreksi yang tervalidasi.
-- CHECK minimum_stock >= 0.
-- CHECK quantity_delta != 0 bila transaksi nol tidak bermakna.
-- Validasi enum transaksi di service dan constraint database bila didukung.
+Nama `batch_entries` lebih tepat daripada `allocations`, karena tabel ini mencatat semua perubahan batch (Stock In, Stock Out, Adjustment, dan Reversal), bukan hanya alokasi Stock Out.
 
-## 7. Index awal
+### `categories` dan `storage_locations`
 
-- items(household_id, name).
-- items(household_id, category_id).
-- items(household_id, storage_location_id).
-- items(household_id, updated_at).
-- stock_transactions(item_id, occurred_at DESC).
-- stock_transactions(household_id, occurred_at DESC).
-- shopping_lists(household_id, status, updated_at DESC).
-- shopping_list_items(shopping_list_id, is_checked).
-- household_members(user_id) dan household_members(household_id, role); tambahkan validasi agar satu Household memiliki minimal satu Owner.
-- sync_operations(operation_id UNIQUE) dan sync_operations(household_id, status).
-- subscriptions(user_id, status) dan entitlements(user_id, feature_key).
+- `id`, `household_id` cloud / local scope pada IndexedDB, `name`, `created_at`, `updated_at`, `archived_at`.
+- Kategori bawaan sistem perlu dibedakan dari kategori custom. Strategi global vs per Household masih terbuka.
 
-Index final harus divalidasi dengan query nyata dan EXPLAIN; hindari index berlebihan.
+### Shopping list
 
-## 8. Konsistensi stok dan batch\n\n- Saldo batch adalah unit operasional utama untuk validasi ketersediaan.\n- `items.quantity` merupakan agregat seluruh saldo batch dan harus diperbarui atomik bersama batch dan ledger.\n- Stock Out default memakai FEFO: expiry_date terdekat lebih dahulu; batch tanpa tanggal berada setelah batch bertanggal. Batch kedaluwarsa tidak dialokasikan otomatis.\n- Pengguna dapat mengganti alokasi secara manual. Batch kedaluwarsa memerlukan peringatan dan konfirmasi.\n- Total alokasi harus sama dengan kuantitas Stock Out dan tidak boleh melebihi saldo tiap batch.\n- Perubahan batch, agregat item, dan ledger harus atomik pada IndexedDB maupun transaksi cloud.\n\n## 8. Konsistensi stok
+- `shopping_lists`: `id`, scope, `title`, `status`, timestamps.
+- `shopping_list_items`: `id`, `shopping_list_id`, `item_id` nullable, `item_name_snapshot`, `quantity`, `unit_code`, `is_checked`, timestamps.
 
-Saldo item harus konsisten dengan ledger transaksi. Dua pendekatan yang perlu dievaluasi:
-1. Menyimpan quantity sebagai saldo terdenormalisasi di items dan memperbaruinya atomik bersama ledger.
-2. Menghitung saldo dari seluruh transaksi (lebih sederhana secara audit, tetapi dapat mahal).
+### Sync dan migrasi Guest
 
-Rekomendasi awal: saldo tersimpan pada items untuk pembacaan cepat, dengan setiap mutasi dilakukan dalam transaksi database yang juga menulis stock_transactions. Sediakan rekonsiliasi saldo vs ledger untuk mendeteksi drift. Aturan ini harus ditinjau saat TASK-402/Phase 6.
+- `sync_operations`: operation ID, scope/household, operation type, payload/version reference, status, timestamps, server acknowledgement.
+- Import Guest menggunakan `import_id`/operation ID dan tabel mapping sumber-ke-tujuan untuk menjamin retry tidak membuat duplikasi.
+- Record lokal tidak dihapus sampai import lengkap, diverifikasi, dan pengguna mengonfirmasi hasil.
+- Detail tabel import/mapping ditetapkan sebelum TASK-402.
 
-## 9. Strategi migrasi
+## 5. Relasi Household dan role
 
-- Simpan migration SQL berurutan dan immutable di direktori backend yang ditentukan saat TASK-401/402, misalnya `backend/migrations/0001_initial_schema.sql`.
-- Setiap migration memiliki nomor unik dan hanya dijalankan sekali.
-- Jangan edit migration yang sudah diterapkan; buat migration baru.
-- Uji migration pada database lokal/staging sebelum produksi.
-- Catat versi schema yang diterapkan.
-- Perubahan schema harus menyertakan rencana kompatibilitas untuk versi client lama dan sinkronisasi offline.
+Mengikuti ADR-011/012:
+- `household_members` menyimpan pasangan unique `(household_id, user_id)`.
+- Role: `owner`, `member`, `viewer`.
+- Satu user dapat bergabung dengan banyak Household.
+- Setiap Household cloud harus memiliki minimal satu Owner.
+- Permission diperiksa pada backend.
+- Batas entitlement pembuatan Household tidak sama dengan batas jumlah Household yang dapat diikuti.
 
-## 11. Hal yang belum diputuskan
+## 6. Constraint dan integritas
 
-1. Model household cloud/family sharing serta kebijakan migrasi bila household cloud tujuan sudah memiliki data (pilihan import vs cloud kosong sudah disetujui).
-2. Apakah kategori bawaan global atau disalin per household.
-3. Batch expiry pada fase lanjutan.
-4. Presisi decimal dan daftar satuan yang didukung.
-5. Mata uang dan representasi harga global.
-6. Aturan saldo negatif, adjustment, waste, return, dan transaksi pembelian.
-7. Apakah ledger menjadi sumber kebenaran tunggal atau saldo terdenormalisasi.
-8. Retensi transaksi, operasi sinkronisasi, dan data akun.
+- UUID client-generated untuk record offline.
+- Foreign key pada semua relasi cloud.
+- `item_batches.quantity_base >= 0`.
+- `items.minimum_stock_base >= 0`.
+- Stock In/Out harus bernilai positif.
+- Adjustment menerima target saldo >= 0, termasuk nol.
+- `quantity_delta_base = quantity_after_base - quantity_before_base`.
+- Setiap batch entry harus merujuk batch milik item yang sama dengan header transaksi.
+- Operation ID unik per tenant/scope, bukan diasumsikan unik hanya berdasarkan payload.
+- Transaksi posted tidak diubah/dihapus; koreksi memakai reversal.
+- Perubahan batch dan ledger dalam satu transaksi database.
+- Minimal satu Owner per Household harus dijaga oleh aturan transaksi/service; constraint lintas baris mungkin memerlukan trigger atau validasi transaksional.
 
-## 11. Kriteria penerimaan TASK-003
+## 7. Aturan FEFO dan query
 
-- [x] Kandidat entity dan relasi dicatat.
-- [x] Primary key dan constraint awal ditentukan.
-- [x] Index awal diusulkan.
-- [x] Strategi migrasi didokumentasikan.
-- [x] Prinsip Guest Mode tanpa user ID cloud pada data lokal dicatat.
-- [ ] Model household cloud dan pemetaan/migrasi local-to-cloud disetujui sebelum migration produksi.
+Alokasi default Stock Out:
+1. Ambil batch milik item dengan saldo > 0.
+2. Keluarkan batch yang tanggal kedaluwarsanya sebelum tanggal lokal saat ini.
+3. Urutkan batch dengan expiry date diketahui dari tanggal terdekat ke terjauh.
+4. Letakkan batch tanpa expiry date setelah batch yang memiliki tanggal.
+5. Alokasikan sampai kuantitas terpenuhi.
+6. Jika stok yang eligible tidak cukup, jangan otomatis mengambil batch expired. Pengguna harus memilih batch expired secara manual setelah peringatan/konfirmasi.
+7. Pengguna boleh mengubah alokasi ke batch non-expired lain; tampilkan pratinjau final sebelum simpan.
 
-Blueprint ini belum boleh langsung diterjemahkan menjadi migration produksi sebelum pertanyaan terbuka diselesaikan.
+Tanggal lokal untuk menentukan expired perlu memakai zona waktu yang berlaku pada workspace/pengguna; kebijakan zona waktu belum diputuskan. FEFO hanya menentukan urutan, bukan mengubah saldo tanpa transaksi.
+
+## 8. Index awal
+
+- `items(household_id, name)`.
+- `items(household_id, category_id)`.
+- `items(household_id, storage_location_id)`.
+- `item_batches(item_id, expiry_date)`.
+- `stock_transactions(item_id, occurred_at DESC)`.
+- `stock_transactions(household_id, occurred_at DESC)`.
+- `stock_transaction_batch_entries(stock_transaction_id)`.
+- `stock_transaction_batch_entries(item_batch_id)`.
+- `household_members(user_id)` dan `household_members(household_id, role)`.
+- `sync_operations(operation_id)` dengan unique scope yang sesuai.
+
+Index final divalidasi terhadap query nyata dan EXPLAIN.
+
+## 9. Konsistensi transaksi
+
+- Di IndexedDB, satu readwrite transaction harus mencakup pembaruan batch, penulisan header transaction, seluruh batch entries, dan outbox lokal jika operasi cloud perlu disinkronkan.
+- Di D1, perubahan batch, header, entries, dan acknowledgement idempotency harus dilakukan dalam satu unit transaksi yang konsisten.
+- Untuk operasi offline dari beberapa perangkat, server tetap menjadi otoritas validasi saldo saat menerima operasi. Konflik tidak boleh diselesaikan dengan last-write-wins.
+- Perlu aturan konflik/sinkronisasi stok yang eksplisit sebelum TASK-602/603.
+
+## 10. Rencana migrasi
+
+- Simpan migration SQL berurutan dan immutable di direktori backend yang ditentukan saat TASK-402.
+- Migration yang sudah diterapkan tidak diedit; perubahan dibuat melalui migration baru.
+- Uji pada database lokal/staging.
+- Schema version IndexedDB dan migration D1 dikelola terpisah.
+- Import Guest ke Cloud memiliki mapping ID dan dapat dilanjutkan setelah kegagalan.
+
+## 11. Hal yang masih terbuka
+
+1. Presisi kuantitas (misalnya integer untuk pcs dan decimal terbatas untuk berat/volume).
+2. Katalog unit dan faktor konversi final.
+3. Zona waktu acuan untuk menentukan tanggal kedaluwarsa.
+4. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
+5. Jenis transaksi tambahan: waste, return, purchase.
+6. Strategi kategori bawaan global vs per Household.
+7. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
+8. Detail import mapping Guest ke Household yang sudah memiliki data.
+9. Retensi transaksi, outbox, dan audit.
+10. Apakah/ kapan agregat saldo item perlu cache untuk performa.
+
+## 12. Kriteria penerimaan TASK-003
+
+- [x] Entitas batch dan relasi transaksi batch ditambahkan secara konseptual.
+- [x] Guest scope dibedakan dari Household cloud.
+- [x] Stock In, Stock Out, Adjustment, FEFO, dan transaksi append-only dipetakan ke model data.
+- [x] Constraint stok non-negatif dan atomisitas dijelaskan.
+- [ ] Presisi, unit catalog, timezone, reversal edge cases, dan sync conflict ditetapkan.
+- [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
+- [ ] Proposal database disetujui Product Owner.
+
+Blueprint ini adalah proposal desain; belum boleh diterjemahkan menjadi migration produksi sebelum keputusan terbuka dan persetujuan diselesaikan.
