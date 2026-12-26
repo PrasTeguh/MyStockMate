@@ -1,12 +1,13 @@
-import './styles.css';
 import { createApp } from './app/app.js';
 
-// Entry point: menyiapkan aplikasi dan mendaftarkan service worker saat produksi.
+// Entry point native ES Modules: browser memuat file JavaScript secara langsung.
 createApp(document.querySelector('#app'));
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// URL dihitung dari lokasi file ini agar Service Worker tetap benar di GitHub Pages.
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
+    const serviceWorkerUrl = new URL('../sw.js', import.meta.url);
+    navigator.serviceWorker.register(serviceWorkerUrl).catch((error) => {
       console.error('Service worker gagal didaftarkan:', error);
     });
   });
