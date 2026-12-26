@@ -21,7 +21,7 @@ Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-26
 - Blocking: TASK-002, TASK-003, Phase 1 scope.
 - Deliverable: `docs/PRD_ANALYSIS.md`.
 - Acceptance: MVP candidate, Free/Premium, technical constraints, unclear requirements, risks tercatat.
-- Status: DONE.
+- Status: DONE. Scope MVP disetujui sebagai subset Free Plan (ADR-008).
 
 ### TASK-002 — Technical Architecture
 - Priority: P0

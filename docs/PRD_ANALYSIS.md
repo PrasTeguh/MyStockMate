@@ -14,7 +14,7 @@ Prinsip produk: sederhana, Offline First, Mobile First, ringan, menjaga privasi,
 
 ## 2. Ruang lingkup MVP — baseline yang diusulkan
 
-PRD belum memberikan satu daftar bernama “MVP”. Daftar berikut adalah baseline kerja yang diturunkan dari Free Plan dan modul Phase 3; perlu persetujuan pemilik produk sebelum dianggap sebagai scope final.
+PRD belum memberikan satu daftar bernama “MVP”. Daftar berikut ditetapkan sebagai baseline MVP berdasarkan persetujuan pemilik produk pada 2026-12-26. MVP merupakan subset fitur Free Plan; fitur Premium dan fitur lanjutan tidak termasuk MVP awal.
 
 | Area | Kemampuan baseline |
 |---|---|
@@ -28,7 +28,7 @@ PRD belum memberikan satu daftar bernama “MVP”. Daftar berikut adalah baseli
 | PWA | Instalasi, manifest, Service Worker, cache shell, responsive mobile-first |
 | Tema | Light, Dark, dan preferensi tema sesuai persyaratan PRD |
 
-Catatan: Free Plan adalah sumber kandidat scope, bukan bukti bahwa seluruh fitur tersebut sudah disetujui sebagai MVP. Autentikasi, onboarding, dan kebutuhan akun harus diputuskan karena layar Login/Registration ada di desain, sedangkan Free Plan menyebut satu perangkat utama dan tanpa cloud sync multi-device.
+Keputusan scope MVP telah disetujui. Autentikasi, onboarding, dan kebutuhan akun tetap menjadi pertanyaan tersendiri karena layar Login/Registration ada di desain, sedangkan Free Plan menyebut satu perangkat utama dan tanpa cloud sync multi-device.
 
 ## 3. Fitur Free dan Premium menurut PRD
 
@@ -98,7 +98,7 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 
 | ID | Pertanyaan | Mengapa penting | Rekomendasi awal |
 |---|---|---|---|
-| Q-001 | Apakah MVP secara resmi sama dengan subset Free Plan? | Menentukan prioritas Phase 1–3 | Jadikan subset Free sebagai kandidat MVP, minta persetujuan |
+| Q-001 | Apakah MVP secara resmi sama dengan subset Free Plan? | Menentukan prioritas Phase 1–3 | DISETUJUI: MVP adalah subset fitur Free Plan; Premium dan fitur lanjutan di luar MVP awal. |
 | Q-002 | Apakah pengguna harus login untuk memakai fitur lokal? | Mempengaruhi onboarding dan model data | Izinkan mode lokal/guest; akun diperlukan saat fitur cloud dipakai, jika disetujui |
 | Q-003 | Apakah satu household dapat memiliki beberapa anggota di Free? | PRD menyebut satu household Free tetapi Family Sharing Premium | Pisahkan household lokal pribadi dari household cloud bersama |
 | Q-004 | Apakah stok kedaluwarsa dicatat per item atau batch? | Menentukan entity dan UI | MVP per item; batch sebagai perluasan, sesuai catatan PRD |
@@ -114,7 +114,7 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 ## 8. Prioritas keputusan
 
 **Harus diputuskan sebelum Phase 1/2 mengunci desain dan struktur:**
-- Scope MVP (Q-001).
+- ~~Scope MVP (Q-001).~~ (sudah diputuskan: subset Free Plan).
 - Mode guest/login dan model household (Q-002, Q-003).
 - Expiry per item atau batch pada MVP (Q-004).
 - Definisi transaksi dan aturan stok negatif (Q-005).
@@ -128,7 +128,11 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 - Retensi data (Q-011) sebelum produksi.
 - Multi-locale (Q-012) sebelum perluasan global.
 
-## 9. Kriteria selesai TASK-001
+## 9. Keputusan scope MVP yang disetujui
+
+MVP MyStockMate adalah subset fitur Free Plan pada PRD v3.0. Fitur Premium dan fitur lanjutan tidak termasuk MVP awal. Rincian fitur MVP yang diturunkan pada Bagian 2 menjadi baseline scope untuk desain dan implementasi, dengan catatan bahwa keputusan teknis lain (akun/guest, household, expiry, transaksi, dan satuan) tetap harus diselesaikan.
+
+## 10. Kriteria selesai TASK-001
 
 - [x] Kebutuhan produk dirangkum.
 - [x] Kandidat MVP diidentifikasi dan dibedakan dari scope final.

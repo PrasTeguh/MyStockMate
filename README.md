@@ -14,6 +14,10 @@ Pengembangan proyek ini mengikuti dokumen **[PRD MyStockMate.md](./PRD%20MyStock
 
 Jika terdapat perbedaan antara gambaran fitur pada desain dan ketentuan produk, ruang lingkup serta prioritas implementasi harus mengikuti PRD. Desain Figma menjadi acuan visual dan interaksi; desain tidak dengan sendirinya berarti fitur tersebut sudah termasuk MVP atau sudah diimplementasikan.
 
+## Ruang lingkup MVP
+
+MVP MyStockMate ditetapkan sebagai subset fitur Free Plan pada PRD v3.0. Fitur Premium dan fitur lanjutan tidak termasuk MVP awal. Rincian baseline dan keputusan terbuka tercatat di [analisis PRD](./docs/PRD_ANALYSIS.md).
+
 ## Prinsip pengembangan
 
 Pengembangan StockMate mengikuti prinsip berikut:

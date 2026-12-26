@@ -8,3 +8,8 @@
 - Memperbarui peta arsitektur dan referensi README.
 - Tidak ada source code aplikasi yang diubah.
 - Tidak ada breaking change.
+
+## 2026-12-26 — MVP scope decision
+- Pemilik produk menyetujui MVP sebagai subset fitur Free Plan.
+- Mencatat keputusan sebagai ADR-008 dan menandai pertanyaan Q-001 terselesaikan.
+- Memperbarui analisis PRD, README, task, dan progress.

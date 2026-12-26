@@ -11,7 +11,8 @@ Keputusan dicatat sebagai ACCEPTED, PROPOSED, atau OPEN. Perubahan keputusan har
 | ADR-005 | PROPOSED | GitHub Pages hanya untuk preview; hosting produksi memakai Cloudflare setelah keputusan deployment. | Memisahkan demo statis dari backend production. |
 | ADR-006 | PROPOSED | Gunakan UUID client-generated untuk data yang dibuat offline. | Memungkinkan pembuatan record tanpa round-trip server; perlu disepakati konsistensi. |
 | ADR-007 | PROPOSED | Simpan ledger transaksi dan saldo item yang diperbarui atomik. | Pembacaan saldo cepat sekaligus jejak audit; butuh rekonsiliasi. |
-| OPEN-001 | OPEN | Apakah MVP sama dengan subset Free Plan? | Menentukan scope Phase 1–3. |
+| ADR-008 | ACCEPTED | Scope MVP adalah subset fitur Free Plan pada PRD v3.0; fitur Premium dan lanjutan tidak termasuk MVP awal. | Disetujui pemilik produk pada 2026-12-26; menjadi dasar prioritas desain dan implementasi awal. |
+| OPEN-001 | RESOLVED | MVP sama dengan subset Free Plan. | Diselesaikan melalui ADR-008 pada 2026-12-26. |
 | OPEN-002 | OPEN | Guest/local mode atau wajib login sejak awal? | Mempengaruhi UX, user model, household, dan sync. |
 | OPEN-003 | OPEN | Household lokal pribadi vs household cloud bersama? | Mempengaruhi relasi, ownership, dan otorisasi. |
 | OPEN-004 | OPEN | Expiry per item atau batch pada MVP? | Mempengaruhi model data dan alur stok. |
