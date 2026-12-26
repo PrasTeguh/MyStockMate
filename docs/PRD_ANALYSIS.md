@@ -1,0 +1,139 @@
+# Analisis PRD MyStockMate
+
+- Sumber: [PRD MyStockMate.md](../PRD%20MyStockMate.md)
+- Versi PRD: 3.0
+- Status pada dokumen sumber: Draft — Development Specification
+- Tanggal analisis: 2026-12-26
+- Status analisis: Selesai; keputusan produk yang belum jelas dicatat sebagai open questions.
+
+## 1. Ringkasan produk
+
+MyStockMate (StockMate) adalah Android-focused Progressive Web Application untuk mengelola persediaan rumah tangga. Nilai utamanya adalah membantu pengguna mengetahui barang yang tersedia, jumlah stok, barang yang hampir habis atau kedaluwarsa, serta barang yang perlu dibeli. Target utama meliputi individu, pasangan, keluarga, dan pengelola rumah tangga; target sekunder mencakup pantry kantor kecil dan komunitas.
+
+Prinsip produk: sederhana, Offline First, Mobile First, ringan, menjaga privasi, scalable, berorientasi otomatisasi, Freemium, mudah dipelihara, dan konsisten.
+
+## 2. Ruang lingkup MVP — baseline yang diusulkan
+
+PRD belum memberikan satu daftar bernama “MVP”. Daftar berikut adalah baseline kerja yang diturunkan dari Free Plan dan modul Phase 3; perlu persetujuan pemilik produk sebelum dianggap sebagai scope final.
+
+| Area | Kemampuan baseline |
+|---|---|
+| Dashboard | Ringkasan jumlah barang, stok tersedia, low/out of stock, aktivitas terbaru, ringkasan belanja dasar |
+| Inventory | CRUD barang, kategori, lokasi penyimpanan, jumlah, satuan, minimum stock, harga beli, catatan |
+| Transaksi stok | Stock In, Stock Out, Adjustment dan riwayat perubahan; semua perubahan stok tercatat |
+| Monitoring | NORMAL, LOW STOCK, OUT OF STOCK sesuai aturan kuantitas pada PRD |
+| Shopping List | Tambah manual/dari stok rendah atau habis, jumlah beli, checklist, konversi pembelian menjadi Stock In |
+| Offline | Operasi inti tanpa internet menggunakan IndexedDB |
+| Backup lokal | Ekspor/backup lokal dan pemulihan sesuai format yang kelak ditetapkan |
+| PWA | Instalasi, manifest, Service Worker, cache shell, responsive mobile-first |
+| Tema | Light, Dark, dan preferensi tema sesuai persyaratan PRD |
+
+Catatan: Free Plan adalah sumber kandidat scope, bukan bukti bahwa seluruh fitur tersebut sudah disetujui sebagai MVP. Autentikasi, onboarding, dan kebutuhan akun harus diputuskan karena layar Login/Registration ada di desain, sedangkan Free Plan menyebut satu perangkat utama dan tanpa cloud sync multi-device.
+
+## 3. Fitur Free dan Premium menurut PRD
+
+### Free
+- Dashboard dasar.
+- Inventory, Stock In/Out, transaction history.
+- Categories, storage locations, minimum stock, stock monitoring.
+- Shopping List dan purchase price.
+- Offline mode, local storage, local backup dan export.
+- Batas yang diusulkan: 50 barang aktif, satu household, satu perangkat utama, tanpa cloud sync multi-device.
+
+### Premium
+- Unlimited inventory, full analytics, smart replenishment.
+- Advanced expiry management.
+- Family sharing, cloud backup, multi-device sync.
+- Advanced dashboard, barcode scanning, advanced reports, advanced notifications.
+
+Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan rincian entitlement harus divalidasi sebelum implementasi billing.
+
+## 4. Batasan teknis wajib
+
+### Frontend
+- HTML5, CSS3, Vanilla JavaScript dengan native ES Modules.
+- IndexedDB, Service Worker, Web App Manifest.
+- Tidak menggunakan React, Next.js, Vue, Angular, Svelte, Node.js sebagai runtime aplikasi, atau framework frontend besar.
+- Library kecil hanya dengan alasan teknis dan dokumentasi.
+- Frontend tidak mengakses database cloud secara langsung.
+
+### Backend / Cloud
+- Cloudflare Workers untuk API.
+- Cloudflare D1 untuk database.
+- R2 untuk gambar bila diperlukan.
+- Pages atau static asset hosting Workers untuk distribusi frontend, menunggu keputusan deployment.
+- Queues bila kebutuhan background processing terbukti ada.
+- Validasi request di backend; konfigurasi environment tidak ditanam di source.
+
+### Operasional
+- Fungsi inti harus tetap berjalan offline.
+- Sinkronisasi menggunakan antrean transaksi offline.
+- Source code modular dan dapat dipelihara.
+- Tidak ada layanan berbayar tanpa persetujuan.
+- Perubahan teknologi utama, struktur database, dan scope harus didokumentasikan.
+
+## 5. Aturan bisnis yang sudah eksplisit
+
+1. Quantity = 0 → OUT OF STOCK.
+2. Quantity > 0 dan <= Minimum Stock → LOW STOCK.
+3. Quantity > Minimum Stock → NORMAL.
+4. Setiap perubahan stok harus menghasilkan transaksi.
+5. Konversi barang belanja menjadi Stock In harus menjaga konsistensi antara daftar belanja, transaksi, dan kuantitas.
+6. Fitur dasar Free tidak boleh dinonaktifkan karena pembatalan Premium.
+7. Entitlement Premium diverifikasi backend; frontend hanya membaca status akses yang sudah diverifikasi.
+
+## 6. Risiko teknis awal
+
+| Risiko | Dampak | Mitigasi awal |
+|---|---|---|
+| Perubahan stok offline di beberapa perangkat | Konflik kuantitas dan transaksi ganda | Identitas operasi unik, idempotency, aturan konflik eksplisit, audit transaksi |
+| Batas kemampuan PWA/background di Android | Sinkronisasi/notifikasi tidak selalu berjalan di latar | Jangan menjanjikan background execution; sinkronkan saat aplikasi aktif dan uji perangkat nyata |
+| Model household dan akun belum tegas | Perubahan skema dan otorisasi | Putuskan ownership data dan lifecycle akun sebelum API/auth |
+| Item dengan batch/kedaluwarsa | Satu item dapat memiliki beberapa tanggal kedaluwarsa | Tentukan apakah expiry per item atau per batch; PRD menyebut batch sebagai pengembangan lanjutan |
+| Harga dan batas Premium masih hipotesis | Perubahan entitlement/billing | Pisahkan konfigurasi produk dari kode dan validasi bisnis lebih dulu |
+| Pilihan hosting belum final | Perbedaan base path, routing, dan API origin | Putuskan target deployment sebelum konfigurasi produksi |
+| Backup dan restore | Kehilangan/duplikasi data | Format versioned, validasi file, transaksi restore atomik dan pengujian |
+
+## 7. Requirement yang belum jelas / keputusan yang dibutuhkan
+
+| ID | Pertanyaan | Mengapa penting | Rekomendasi awal |
+|---|---|---|---|
+| Q-001 | Apakah MVP secara resmi sama dengan subset Free Plan? | Menentukan prioritas Phase 1–3 | Jadikan subset Free sebagai kandidat MVP, minta persetujuan |
+| Q-002 | Apakah pengguna harus login untuk memakai fitur lokal? | Mempengaruhi onboarding dan model data | Izinkan mode lokal/guest; akun diperlukan saat fitur cloud dipakai, jika disetujui |
+| Q-003 | Apakah satu household dapat memiliki beberapa anggota di Free? | PRD menyebut satu household Free tetapi Family Sharing Premium | Pisahkan household lokal pribadi dari household cloud bersama |
+| Q-004 | Apakah stok kedaluwarsa dicatat per item atau batch? | Menentukan entity dan UI | MVP per item; batch sebagai perluasan, sesuai catatan PRD |
+| Q-005 | Apakah semua jenis transaksi boleh mengubah stok? | Menentukan aturan domain | Definisikan efek kuantitas tiap jenis transaksi dan validasi stok negatif |
+| Q-006 | Apa aturan konflik sinkronisasi? | Risiko kehilangan data | Transaksi append-only, operasi idempotent; kebijakan rekonsiliasi kuantitas harus disepakati |
+| Q-007 | Bagaimana unit dan konversi satuan bekerja? | Menghindari penjumlahan unit yang tidak kompatibel | Simpan kuantitas dan unit; jangan konversi otomatis tanpa aturan |
+| Q-008 | Apakah gambar item wajib tersedia offline? | Mempengaruhi cache dan storage | Metadata offline; gambar lokal opsional dengan batas ukuran |
+| Q-009 | Hosting frontend produksi: Pages atau Workers static assets? | Memengaruhi deployment dan origin API | Evaluasi biaya, routing, dan kesederhanaan sebelum implementasi |
+| Q-010 | Apakah harga/batas Free pada PRD sudah disetujui? | Billing dan paywall | Tetap konfigurasi sementara sampai validasi bisnis |
+| Q-011 | Berapa lama masa retensi transaksi dan backup? | Privasi, storage, dan compliance | Tentukan sebelum rilis |
+| Q-012 | Apakah target pasar global memerlukan multi-currency/multi-locale sejak MVP? | Format harga/tanggal dan UX | Gunakan locale-aware formatting; cakupan mata uang perlu keputusan |
+
+## 8. Prioritas keputusan
+
+**Harus diputuskan sebelum Phase 1/2 mengunci desain dan struktur:**
+- Scope MVP (Q-001).
+- Mode guest/login dan model household (Q-002, Q-003).
+- Expiry per item atau batch pada MVP (Q-004).
+- Definisi transaksi dan aturan stok negatif (Q-005).
+- Satuan dan konversi (Q-007).
+
+**Dapat diputuskan sebelum modul terkait:**
+- Konflik sync (Q-006) sebelum Phase 6.
+- Strategi gambar (Q-008) sebelum upload/storage.
+- Hosting produksi (Q-009) sebelum deployment backend.
+- Harga/batas Premium (Q-010) sebelum Phase 7.
+- Retensi data (Q-011) sebelum produksi.
+- Multi-locale (Q-012) sebelum perluasan global.
+
+## 9. Kriteria selesai TASK-001
+
+- [x] Kebutuhan produk dirangkum.
+- [x] Kandidat MVP diidentifikasi dan dibedakan dari scope final.
+- [x] Free dan Premium dipetakan.
+- [x] Batasan teknis dicatat.
+- [x] Requirement ambigu, risiko, dan dependensi dicatat.
+
+TASK-001 selesai sebagai analisis. Persetujuan atas keputusan produk terbuka tetap diperlukan sebelum keputusan tersebut menjadi requirement final.

@@ -57,11 +57,14 @@ Frontend tidak boleh mengakses basis data secara langsung. Komunikasi dengan lay
 | Lokasi | Keterangan |
 | --- | --- |
 | `PRD MyStockMate.md` | Acuan kebutuhan dan arah pengembangan produk. |
-| `docs/ARCHITECTURE.md` | Dokumentasi arsitektur proyek. |
+| `docs/ARCHITECTURE.md` | Proposal arsitektur teknis proyek. |
+| `docs/PRD_ANALYSIS.md` | Analisis kebutuhan, kandidat MVP, risiko, dan pertanyaan terbuka PRD. |
+| `docs/DATABASE.md` | Blueprint konseptual database dan strategi migrasi. |
+| `docs/ai-agent/` | Konteks, roadmap, task, progress, keputusan, changelog, dan laporan pengujian AI Agent. |
 | `docs/figma-export/` | Aset SVG hasil ekspor desain Figma. |
 | `docs/ai-agent/` | Dokumentasi konteks, roadmap, task, progres, keputusan, dan pengujian AI Development Agent sesuai struktur yang ditetapkan PRD. |
 
-Struktur direktori dapat berkembang selama perubahan tetap modular, konsisten dengan PRD, dan didokumentasikan.
+Struktur direktori dapat berkembang selama perubahan tetap modular, konsisten dengan PRD, dan didokumentasikan. Proposal arsitektur dan blueprint database pada Phase 0 harus ditinjau serta disetujui sebelum dijadikan dasar implementasi produksi.
 
 ## Menjalankan frontend statis
 

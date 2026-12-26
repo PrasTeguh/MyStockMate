@@ -1,0 +1,10 @@
+# Changelog Dokumentasi MyStockMate
+
+## 2026-12-26 — Phase 0 documentation baseline
+- Menambahkan analisis PRD, kandidat MVP, pemetaan Free/Premium, risiko, dan pertanyaan terbuka.
+- Menambahkan proposal arsitektur frontend/backend dan offline-first.
+- Menambahkan database blueprint konseptual dan strategi migrasi.
+- Menambahkan dokumentasi AI Agent sesuai delapan file wajib PRD.
+- Memperbarui peta arsitektur dan referensi README.
+- Tidak ada source code aplikasi yang diubah.
+- Tidak ada breaking change.

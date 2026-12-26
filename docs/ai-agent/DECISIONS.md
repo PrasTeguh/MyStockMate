@@ -1,0 +1,25 @@
+# Catatan Keputusan MyStockMate
+
+Keputusan dicatat sebagai ACCEPTED, PROPOSED, atau OPEN. Perubahan keputusan harus memiliki alasan dan dampak.
+
+| ID | Status | Keputusan / pertanyaan | Alasan dan dampak |
+|---|---|---|---|
+| ADR-001 | ACCEPTED | PRD MyStockMate.md v3.0 menjadi acuan kebutuhan saat ini. | Menjaga satu sumber requirement. Status PRD tetap Draft sesuai dokumen. |
+| ADR-002 | ACCEPTED | Frontend menggunakan HTML5, CSS3, Vanilla JS ES Modules tanpa Vite/build tool. | Sesuai PRD dan pilihan eksplisit pemilik proyek. |
+| ADR-003 | ACCEPTED | IndexedDB untuk data lokal; Workers API sebagai jalur komunikasi cloud; D1 untuk database cloud. | Sesuai technology stack dan prinsip offline-first PRD. |
+| ADR-004 | ACCEPTED | Figma adalah acuan visual; PRD tetap menentukan scope dan prioritas produk. | Mencegah desain dianggap otomatis sebagai MVP. |
+| ADR-005 | PROPOSED | GitHub Pages hanya untuk preview; hosting produksi memakai Cloudflare setelah keputusan deployment. | Memisahkan demo statis dari backend production. |
+| ADR-006 | PROPOSED | Gunakan UUID client-generated untuk data yang dibuat offline. | Memungkinkan pembuatan record tanpa round-trip server; perlu disepakati konsistensi. |
+| ADR-007 | PROPOSED | Simpan ledger transaksi dan saldo item yang diperbarui atomik. | Pembacaan saldo cepat sekaligus jejak audit; butuh rekonsiliasi. |
+| OPEN-001 | OPEN | Apakah MVP sama dengan subset Free Plan? | Menentukan scope Phase 1–3. |
+| OPEN-002 | OPEN | Guest/local mode atau wajib login sejak awal? | Mempengaruhi UX, user model, household, dan sync. |
+| OPEN-003 | OPEN | Household lokal pribadi vs household cloud bersama? | Mempengaruhi relasi, ownership, dan otorisasi. |
+| OPEN-004 | OPEN | Expiry per item atau batch pada MVP? | Mempengaruhi model data dan alur stok. |
+| OPEN-005 | OPEN | Definisi efek kuantitas tiap tipe transaksi dan stok negatif. | Mempengaruhi integritas inventaris. |
+| OPEN-006 | OPEN | Aturan konflik sinkronisasi multi-device. | Mencegah kehilangan atau penggandaan stok. |
+| OPEN-007 | OPEN | Unit, presisi decimal, dan konversi. | Mencegah perhitungan lintas unit yang salah. |
+| OPEN-008 | OPEN | Hosting frontend produksi. | Menentukan routing dan konfigurasi deployment. |
+| OPEN-009 | OPEN | Harga dan limit Free final. | Diperlukan sebelum billing/paywall. |
+
+## Aturan
+Tidak ada PROPOSED/OPEN yang boleh diperlakukan sebagai keputusan final atau requirement yang sudah disetujui. Perbarui status hanya setelah persetujuan eksplisit.
