@@ -20,3 +20,9 @@
 - Menambahkan ADR-009 dan menyelesaikan OPEN-002.
 - Memperbarui analisis PRD, arsitektur, database blueprint, task, dan progress.
 - Model household cloud serta proses claim/import/merge Guest-to-cloud tetap terbuka.
+
+## 2026-12-27 — Guest-to-cloud onboarding decision
+- Pemilik produk menyetujui pilihan eksplisit saat login pertama kali: impor data Guest ke cloud atau mulai dengan data cloud kosong.
+- Tidak ada penggabungan otomatis; data lokal tidak dihapus sebelum impor terverifikasi dan dikonfirmasi.
+- Menambahkan ADR-010 dan memperbarui analisis PRD, arsitektur, database, task, dan progress.
+- Detail konflik impor ke household cloud yang sudah berisi data tetap terbuka.

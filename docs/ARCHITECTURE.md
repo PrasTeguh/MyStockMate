@@ -96,9 +96,12 @@ Backend harus:
 ### Layanan cloud
 - Login diperlukan hanya saat pengguna memilih layanan cloud.
 - Setelah autentikasi, server mengelola identitas user dan household cloud serta otorisasi.
-- Login tidak boleh diam-diam menghapus atau menimpa data lokal.
-- Alur klaim/impor/penggabungan data Guest ke household cloud harus eksplisit, dapat dibatalkan sebelum konfirmasi, dan memiliki strategi backup/rollback.
-- Pengguna harus diberi tahu jika data lokal tidak akan ikut dipindahkan atau jika ada konflik.
+- Saat login pertama kali di perangkat yang memiliki data Guest, tampilkan pilihan eksplisit: (1) pindahkan/impor data lokal ke household cloud atau (2) mulai dengan data cloud kosong.
+- Jangan melakukan merge otomatis.
+- Pilihan data cloud kosong tidak mengunggah data Guest; data lokal tetap ada di perangkat.
+- Pilihan migrasi menjalankan validasi dan impor idempotent. Data lokal tidak boleh dihapus sebelum server mengakui impor lengkap, verifikasi jumlah/relasi data berhasil, dan pengguna mengonfirmasi hasilnya.
+- Sediakan penanganan kegagalan/rollback dan jelaskan jika household cloud tujuan sudah berisi data; kebijakan duplikasi/konflik perlu disepakati sebelum implementasi.
+- Pengguna harus diberi tahu dengan jelas konsekuensi kedua pilihan.
 
 ### Model data
 Pisahkan `local_space_id`/identitas instalasi lokal dari `user_id` dan `household_id` cloud. Jangan memaksakan foreign key user cloud pada record lokal. Pemetaan lokal-ke-cloud dibuat saat proses migrasi/claim disetujui. Detail multi-member/family sharing tetap mengikuti entitlement dan keputusan produk terpisah.

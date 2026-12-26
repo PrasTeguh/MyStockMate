@@ -100,7 +100,7 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 |---|---|---|---|
 | Q-001 | Apakah MVP secara resmi sama dengan subset Free Plan? | Menentukan prioritas Phase 1–3 | DISETUJUI: MVP adalah subset fitur Free Plan; Premium dan fitur lanjutan di luar MVP awal. |
 | Q-002 | Apakah pengguna harus login untuk memakai fitur lokal? | Mempengaruhi onboarding dan model data | DISETUJUI: Guest Mode tanpa login; data tersimpan lokal. Login hanya untuk layanan cloud. |
-| Q-003 | Bagaimana household lokal Guest menjadi household cloud setelah login? | Mempengaruhi ownership, migrasi, dan otorisasi | Guest memiliki ruang data lokal privat tanpa user cloud; saat login, proses klaim/impor data harus eksplisit dan tidak menghapus data lokal sebelum konfirmasi. Detail household cloud dan family sharing tetap terbuka. |
+| Q-003 | Bagaimana household lokal Guest menjadi household cloud setelah login? | Mempengaruhi ownership, migrasi, dan otorisasi | DISETUJUI: saat login pertama kali, pengguna memilih pindahkan data Guest ke akun Cloud atau mulai dengan data Cloud kosong. Tidak ada merge otomatis. |
 | Q-004 | Apakah stok kedaluwarsa dicatat per item atau batch? | Menentukan entity dan UI | MVP per item; batch sebagai perluasan, sesuai catatan PRD |
 | Q-005 | Apakah semua jenis transaksi boleh mengubah stok? | Menentukan aturan domain | Definisikan efek kuantitas tiap jenis transaksi dan validasi stok negatif |
 | Q-006 | Apa aturan konflik sinkronisasi? | Risiko kehilangan data | Transaksi append-only, operasi idempotent; kebijakan rekonsiliasi kuantitas harus disepakati |
@@ -134,7 +134,7 @@ MVP MyStockMate adalah subset fitur Free Plan pada PRD v3.0. Fitur Premium dan f
 
 ## 10. Keputusan Guest Mode yang disetujui
 
-Pada 2026-12-27, pemilik produk menyetujui penggunaan tanpa login terlebih dahulu (Guest Mode). Pengguna dapat menjalankan fitur MVP dengan data disimpan lokal di perangkat melalui IndexedDB. Login hanya diwajibkan ketika pengguna memilih layanan cloud. Guest Mode tidak berarti data otomatis tersinkron atau tercadangkan ke cloud. Proses saat login (klaim, impor, atau penggabungan data lokal ke household cloud), penanganan konflik, serta konsekuensi pergantian akun/perangkat harus dirancang dan dikonfirmasi sebelum implementasi sinkronisasi.
+Pada 2026-12-27, pemilik produk menyetujui penggunaan tanpa login terlebih dahulu (Guest Mode). Pengguna dapat menjalankan fitur MVP dengan data disimpan lokal di perangkat melalui IndexedDB. Login hanya diwajibkan ketika pengguna memilih layanan cloud. Guest Mode tidak berarti data otomatis tersinkron atau tercadangkan ke cloud. Saat login pertama kali pada perangkat yang memiliki data Guest, pengguna memilih (1) memindahkan/mengimpor data lokal ke household cloud atau (2) memulai dengan data cloud kosong. Tidak ada penggabungan otomatis. Jika pengguna memilih data cloud kosong, data Guest tetap tersimpan lokal dan tidak ikut diunggah. Jika memilih migrasi, data lokal tidak dihapus sampai impor terverifikasi berhasil dan pengguna mengonfirmasi hasilnya. Detail validasi, rollback, konflik, dan perilaku saat household cloud sudah berisi data harus ditetapkan pada desain teknis.
 
 Implikasi MVP: aplikasi harus dapat membuat dan menggunakan identitas instalasi/ruang data lokal tanpa user ID cloud. Model akun cloud dan household cloud tidak boleh menjadi prasyarat untuk CRUD inventaris lokal.
 

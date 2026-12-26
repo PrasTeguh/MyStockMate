@@ -28,7 +28,7 @@ Setiap instalasi aplikasi memiliki ruang data lokal yang tidak bergantung pada a
 Record inventory, categories, storage locations, shopping lists, dan stock transactions milik Guest di-scope ke `local_space_id`. Tidak boleh ada constraint yang mensyaratkan `user_id` cloud agar data lokal dapat dibuat atau dibaca. UUID client-generated memungkinkan operasi offline.
 
 ### Database cloud
-Cloud D1 menyimpan data akun/household yang sudah terautentikasi. `user_id` dan `household_id` cloud hanya berlaku untuk data yang sudah di-claim/sync ke cloud. Pemetaan dari local record ID ke cloud record ID perlu stabil dan idempotent.
+Cloud D1 menyimpan data akun/household yang sudah terautentikasi. `user_id` dan `household_id` cloud hanya berlaku untuk data yang sudah di-claim/sync ke cloud. Pemetaan dari local record ID ke cloud record ID perlu stabil dan idempotent. Proses migrasi harus mencatat status batch/import dan operation ID agar dapat dilanjutkan setelah kegagalan tanpa membuat duplikasi. Pilihan “mulai dengan data cloud kosong” tidak mengirim record lokal ke D1; data lokal tetap berada di IndexedDB.
 
 ## 3. Kandidat entity
 
@@ -151,7 +151,7 @@ Rekomendasi awal: saldo tersimpan pada items untuk pembacaan cepat, dengan setia
 
 ## 10. Hal yang belum diputuskan
 
-1. Model household cloud/family sharing dan proses klaim/impor Guest ke cloud (Guest Mode sendiri sudah disetujui).
+1. Model household cloud/family sharing serta kebijakan migrasi bila household cloud tujuan sudah memiliki data (pilihan import vs cloud kosong sudah disetujui).
 2. Apakah kategori bawaan global atau disalin per household.
 3. Batch expiry pada fase lanjutan.
 4. Presisi decimal dan daftar satuan yang didukung.

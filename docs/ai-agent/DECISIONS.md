@@ -12,10 +12,11 @@ Keputusan dicatat sebagai ACCEPTED, PROPOSED, atau OPEN. Perubahan keputusan har
 | ADR-006 | PROPOSED | Gunakan UUID client-generated untuk data yang dibuat offline. | Memungkinkan pembuatan record tanpa round-trip server; perlu disepakati konsistensi. |
 | ADR-007 | PROPOSED | Simpan ledger transaksi dan saldo item yang diperbarui atomik. | Pembacaan saldo cepat sekaligus jejak audit; butuh rekonsiliasi. |
 | ADR-008 | ACCEPTED | Scope MVP adalah subset fitur Free Plan pada PRD v3.0; fitur Premium dan lanjutan tidak termasuk MVP awal. | Disetujui pemilik produk pada 2026-12-26; menjadi dasar prioritas desain dan implementasi awal. |
-| ADR-009 | ACCEPTED | MyStockMate mendukung Guest Mode tanpa login; data MVP disimpan lokal di perangkat. Login hanya diperlukan saat pengguna memilih layanan cloud. | Disetujui pemilik produk pada 2026-12-27. Data Guest tidak otomatis masuk cloud; alur klaim/impor/penggabungan data harus eksplisit dan aman. |
+| ADR-009 | ACCEPTED | MyStockMate mendukung Guest Mode tanpa login; data MVP disimpan lokal di perangkat. Login hanya diperlukan saat pengguna memilih layanan cloud. | Disetujui pemilik produk pada 2026-12-27. |
+| ADR-010 | ACCEPTED | Saat login pertama kali dengan data Guest, pengguna memilih pindahkan/impor data lokal ke akun Cloud atau mulai dengan data Cloud kosong. Tidak ada merge otomatis. | Disetujui pemilik produk pada 2026-12-27. Data lokal tidak dihapus sebelum migrasi berhasil diverifikasi dan pengguna mengonfirmasi hasilnya; pilihan cloud kosong tidak mengunggah data Guest. |
 | OPEN-001 | RESOLVED | MVP sama dengan subset Free Plan. | Diselesaikan melalui ADR-008 pada 2026-12-26. |
 | OPEN-002 | RESOLVED | Guest Mode tanpa login; login hanya untuk layanan cloud. | Diselesaikan melalui ADR-009 pada 2026-12-27. |
-| OPEN-003 | OPEN | Model household cloud dan proses klaim/impor data Guest ke cloud? | Guest space lokal tidak memerlukan user cloud; ownership cloud, family sharing, dan migrasi data masih perlu diputuskan. |
+| OPEN-003 | PARTIALLY RESOLVED | Saat login, import data Guest atau mulai dari cloud kosong? | Pilihan UX diselesaikan melalui ADR-010. Detail household cloud, family sharing, dan konflik bila household tujuan sudah berisi data masih terbuka. |
 | OPEN-004 | OPEN | Expiry per item atau batch pada MVP? | Mempengaruhi model data dan alur stok. |
 | OPEN-005 | OPEN | Definisi efek kuantitas tiap tipe transaksi dan stok negatif. | Mempengaruhi integritas inventaris. |
 | OPEN-006 | OPEN | Aturan konflik sinkronisasi multi-device. | Mencegah kehilangan atau penggandaan stok. |
