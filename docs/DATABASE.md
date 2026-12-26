@@ -1,8 +1,8 @@
 # Database Blueprint MyStockMate
 
 - Versi: 0.4 — model batch dan satuan kuantitas disetujui secara konseptual
-- Status: MODEL KONSEPTUAL DISETUJUI (ADR-014); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
-- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-014, dan `docs/BUSINESS_RULES.md`.
+- Status: MODEL KONSEPTUAL DISETUJUI (ADR-014 dan ADR-015); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-015, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
 
@@ -230,13 +230,13 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 ## 11. Hal yang masih terbuka
 
 1. Zona waktu acuan untuk menentukan tanggal kedaluwarsa.
-4. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
-5. Jenis transaksi tambahan: waste, return, purchase.
-6. Strategi kategori bawaan global vs per Household.
-7. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
-8. Detail import mapping Guest ke Household yang sudah memiliki data.
-9. Retensi transaksi, outbox, dan audit.
-10. Apakah/ kapan agregat saldo item perlu cache untuk performa.
+2. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
+3. Jenis transaksi tambahan: waste, return, purchase.
+4. Strategi kategori bawaan global vs per Household.
+5. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
+6. Detail import mapping Guest ke Household yang sudah memiliki data.
+7. Retensi transaksi, outbox, dan audit.
+8. Apakah/ kapan agregat saldo item perlu cache untuk performa.
 
 ## 12. Kriteria penerimaan TASK-003
 
