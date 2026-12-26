@@ -2,7 +2,7 @@
 
 - Versi: 0.5 — model batch, satuan kuantitas, dan kebijakan timezone disetujui secara konseptual
 - Status: MODEL KONSEPTUAL DISETUJUI (ADR-014 dan ADR-015); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
-- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-016, dan `docs/BUSINESS_RULES.md`.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-017, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
 
@@ -227,7 +227,7 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - Schema version IndexedDB dan migration D1 dikelola terpisah.
 - Import Guest ke Cloud memiliki mapping ID dan dapat dilanjutkan setelah kegagalan.
 
-## 11. Hal yang masih terbuka
+## 11. Aturan reversal dan koreksi (ADR-017)\n\n- Transaksi asal tetap immutable; reversal adalah transaksi baru yang merujuk transaksi asal.\n- Stock In dibalik dengan mengurangi saldo batch asal; reversal penuh memerlukan saldo yang cukup. Reversal parsial dapat ditawarkan maksimal sebesar saldo tersedia dan harus dikonfirmasi.\n- Stock Out dibalik dengan menambahkan kembali kuantitas ke batch asal, termasuk bila batch kini expired; expiry tetap mengikuti ADR-016.\n- Adjustment dibalik dengan menerapkan delta kebalikan pada saldo saat ini, bukan memulihkan snapshot saldo lama.\n- Akumulasi reversal per batch entry tidak boleh melampaui kuantitas yang dapat dibalik; operasi reversal harus idempotent.\n- Perubahan saldo, reversal header/entries, validasi saldo, dan outbox harus atomik. Detail lengkap di ADR-017.\n\n## 12. Hal yang masih terbuka
 
 1. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
 2. Jenis transaksi tambahan: waste, return, purchase.
@@ -238,7 +238,7 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 7. Apakah/ kapan agregat saldo item perlu cache untuk performa.
 
 
-## 12. Kriteria penerimaan TASK-003
+## 13. Kriteria penerimaan TASK-003
 
 - [x] Entitas batch dan relasi transaksi batch ditambahkan secara konseptual.
 - [x] Guest scope dibedakan dari Household cloud.
@@ -246,9 +246,9 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Constraint stok non-negatif dan atomisitas dijelaskan.
 - [x] Presisi kuantitas dan katalog unit ditetapkan melalui ADR-015.
 - [x] Kebijakan timezone dan tanggal kedaluwarsa ditetapkan melalui ADR-016.
-- [ ] Reversal edge cases dan sync conflict ditetapkan.
+- [x] Reversal edge cases ditetapkan melalui ADR-017.\n- [ ] Sync conflict ditetapkan.
 - [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
 - [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
-- [ ] Detail schema fisik, timezone, reversal edge cases, sync conflict, dan import mapping diselesaikan sebelum migration produksi.
+- [ ] Detail schema fisik, sync conflict, dan import mapping diselesaikan sebelum migration produksi.
 
 Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Blueprint schema fisik tetap merupakan proposal dan belum boleh diterjemahkan menjadi migration produksi sebelum keputusan teknis terbuka diselesaikan.

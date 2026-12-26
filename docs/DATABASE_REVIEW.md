@@ -57,3 +57,13 @@ Kelima rekomendasi model batch telah disetujui melalui ADR-014. Presisi kuantita
 - Unit konversi MVP: `kg` (1000 g), `L` (1000 ml), `m` (1000 mm), dan `cm` (10 mm).
 - Konversi hanya dalam dimensi yang sama; pengguna boleh memilih unit input/tampilan.
 - Nilai yang tidak dapat dikonversi tepat ke integer unit dasar ditolak, tanpa pembulatan otomatis.
+
+
+## Keputusan reversal dan koreksi (ADR-017)
+
+- Stock In dibalik dengan mengurangi batch asal; reversal penuh memerlukan saldo tersedia yang cukup, reversal parsial dapat dibatasi pada saldo tersedia.
+- Stock Out dibalik dengan mengembalikan kuantitas ke batch asal, walaupun batch kini expired.
+- Adjustment dibalik dengan delta kebalikan pada saldo saat ini, bukan memulihkan snapshot.
+- Reversal kumulatif dibatasi per batch entry asal dan wajib idempotent.
+- Validasi saldo, batch, ledger, dan outbox dilakukan atomik.
+- Detail keputusan: `docs/ADR-017-REVERSAL-AND-CORRECTION.md`.

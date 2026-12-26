@@ -48,6 +48,16 @@ Dokumen ini menjadi sumber aturan domain untuk implementasi, validasi, dan pengu
 - Penghapusan keanggotaan tidak menghapus transaksi historis yang dibuat anggota tersebut.
 - Operasi perubahan saldo dan penulisan ledger harus atomik.
 
+### Reversal dan koreksi transaksi (ADR-017)
+
+- Transaksi posted tidak diedit atau dihapus; reversal dicatat sebagai transaksi baru yang merujuk transaksi asal.
+- Reversal Stock In mengurangi saldo batch asal. Reversal penuh memerlukan saldo batch yang cukup; reversal parsial dapat ditawarkan maksimal sebesar saldo yang tersedia dan harus dikonfirmasi.
+- Reversal Stock Out mengembalikan stok ke batch asal. Jika batch telah expired, stok tetap dikembalikan ke batch itu dan tetap mengikuti aturan expiry/FEFO.
+- Reversal Adjustment menerapkan delta kebalikan terhadap saldo saat ini, bukan mengembalikan snapshot saldo sebelumnya.
+- Akumulasi reversal tidak boleh melebihi kuantitas yang dapat dibalik dari setiap batch entry asal.
+- Perintah reversal wajib idempotent. Perubahan saldo, ledger, dan outbox harus atomik.
+- Jika reversal tidak dapat dilakukan secara valid, pengguna diarahkan membuat transaksi koreksi baru dengan catatan yang menjelaskan alasannya.
+
 ## 5. Satuan dan konversi
 
 - Setiap item memiliki satu satuan dasar.

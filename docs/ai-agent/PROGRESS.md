@@ -5,7 +5,7 @@
 - Current Task: Penyelesaian keputusan teknis terbuka TASK-002 dan TASK-003
 
 ## Ringkasan
-Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; model database batch v0.3 disetujui secara konseptual melalui ADR-014; presisi kuantitas dan katalog satuan integer disetujui melalui ADR-015; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016.
+Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; model database batch v0.3 disetujui secara konseptual melalui ADR-014; presisi kuantitas dan katalog satuan integer disetujui melalui ADR-015; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016 dan ADR-017.
 
 ## Task selesai
 - [x] TASK-001 — PRD Analysis.
@@ -36,13 +36,13 @@ CHECKPOINT — TIMEZONE-AND-EXPIRY-DECISION-APPROVED
 - Task: TASK-003 — Database Planning.
 - Status: IN_PROGRESS; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016.
 - Keputusan: Guest memakai timezone lokal perangkat; Cloud memakai timezone IANA pada Household; expiry date hari ini tetap valid sampai akhir hari lokal.
-- Next: putuskan reversal edge cases, konflik sync, dan import mapping sebelum schema fisik/migration produksi.
+- Next: putuskan konflik sync dan import mapping sebelum schema fisik/migration produksi.
 
 CHECKPOINT — QUANTITY-AND-UNIT-DECISION-APPROVED
 - Task: TASK-003 — Database Planning.
 - Status: IN_PROGRESS; model batch dan keputusan kuantitas/unit disetujui secara konseptual.
 - Keputusan: ADR-015 menetapkan integer unit dasar `pcs`, `g`, `ml`, `mm`; konversi terkurasi; tidak ada pembulatan otomatis.
-- Next: putuskan reversal edge cases, konflik sync, dan import mapping sebelum schema fisik/migration produksi.
+- Next: putuskan konflik sync dan import mapping sebelum schema fisik/migration produksi.
 
 CHECKPOINT — DATABASE-BATCH-MODEL-APPROVED
 - Task: TASK-003 — Database Planning.
@@ -57,3 +57,10 @@ CHECKPOINT — PHASE-0-DOCUMENTATION
 - Next: review keputusan TASK-002/003.
 - Keputusan: ADR-008 — MVP subset Free Plan disetujui; ADR-009 — Guest Mode lokal tanpa login dan ADR-010 — pilihan import Guest atau mulai dengan cloud kosong dan ADR-011 — relasi akun-Household many-to-many dengan batas pembuatan berdasarkan paket dan ADR-012 — tiga role Household Owner/Member/Viewer dan ADR-013 — aturan bisnis inti stok/batch dan ADR-014 — model database batch konseptual, dan ADR-015 — presisi kuantitas/katalog unit dan ADR-016 — timezone/expiry disetujui (2026-12-27).
 - Commit Reference: 8ab02dba55874530b73d99e4773c979e8bb28378 (checkpoint sebelumnya).
+
+
+CHECKPOINT — REVERSAL-AND-CORRECTION-DECISION-APPROVED
+- Task: TASK-003 — Database Planning.
+- Status: IN_PROGRESS; aturan reversal/koreksi disetujui melalui ADR-017.
+- Keputusan: Stock In dibalik dengan pengurangan batch asal (penuh bila saldo cukup, parsial bila dikonfirmasi); Stock Out dikembalikan ke batch asal; Adjustment dibalik dengan delta kebalikan pada saldo saat ini. Reversal kumulatif per batch entry dibatasi dan idempotent.
+- Next: selesaikan kebijakan konflik sync, import mapping/entitlement, dan detail schema fisik sebelum migration produksi.

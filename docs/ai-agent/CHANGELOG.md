@@ -77,3 +77,13 @@
 - Batch dengan `expiry_date` hari ini tetap valid sampai akhir hari kalender lokal; status expired berlaku mulai hari berikutnya.
 - Memperbarui database blueprint, arsitektur, decisions, progress, dan task.
 - TASK-003 tetap IN_PROGRESS; reversal edge cases, konflik sync, import mapping, dan schema fisik masih terbuka.
+
+
+## 2026-12-27 — Reversal and correction decision (ADR-017)
+- Product Owner menyetujui aturan reversal dan koreksi transaksi stok.
+- Stock In dibalik dengan mengurangi batch asal; reversal penuh memerlukan saldo cukup dan reversal parsial dapat ditawarkan dengan konfirmasi.
+- Stock Out dibalik dengan mengembalikan stok ke batch asal, termasuk jika batch kini expired.
+- Adjustment dibalik dengan menerapkan delta kebalikan pada saldo saat ini, bukan memulihkan snapshot lama.
+- Menetapkan batas kumulatif reversal per batch entry, idempotensi, dan atomisitas.
+- Menambahkan `docs/ADR-017-REVERSAL-AND-CORRECTION.md`; memperbarui database, aturan bisnis, arsitektur, review, decisions, progress, dan tasks.
+- TASK-003 tetap IN_PROGRESS; konflik sync, import mapping/entitlement, dan schema fisik masih terbuka.

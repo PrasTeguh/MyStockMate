@@ -128,6 +128,10 @@ Backend harus:
 - Pengguna dapat mengubah alokasi manual. Pemilihan batch expired memerlukan peringatan dan konfirmasi.
 - Setiap transaksi memiliki satu header dan satu atau beberapa batch entries yang menyimpan saldo sebelum, sesudah, dan delta; satu header dapat mencakup beberapa batch (ADR-014).
 - Transaksi posted bersifat append-only; koreksi memakai reversal/koreksi baru.
+- Reversal Stock In mengurangi batch asal dan dibatasi saldo tersedia; reversal parsial memerlukan konfirmasi.
+- Reversal Stock Out mengembalikan kuantitas ke batch asal, termasuk batch yang kini expired.
+- Reversal Adjustment menerapkan delta kebalikan pada saldo saat ini, bukan memulihkan snapshot lama.
+- Reversal dilacak kumulatif per batch entry asal, dibatasi agar tidak berlebih, dan wajib idempotent (ADR-017).
 - Di IndexedDB, mutasi batch, header, entries, dan outbox harus berada dalam satu readwrite transaction. Di D1, mutasi dan ledger harus atomik.
 - Untuk MVP, agregat stok item dihitung dari batch; tidak ada `items.quantity` agregat yang dapat diedit (ADR-014).
 - Batch tanpa expiry ditempatkan setelah batch bertanggal pada FEFO otomatis. Status expired dihitung dinamis menurut ADR-016: Guest memakai timezone lokal perangkat; Cloud memakai timezone IANA yang ditetapkan pada Household. Batch dengan `expiry_date` hari ini tetap valid sepanjang hari kalender lokal tersebut dan expired mulai hari berikutnya.
