@@ -10,7 +10,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; pr
 ## Task selesai
 - [x] TASK-001 — PRD Analysis.
 - [x] TASK-004 — struktur repo dan dokumentasi dasar ditinjau; README tersedia.
-- [x] TASK-005 — delapan file AI Agent dibuat.
+- [x] TASK-005 — delapan file wajib AI Agent dan protokol checkpoint dibuat.
 
 ## Sedang dikerjakan
 - [ ] TASK-002 — Technical Architecture: proposal tersedia; belum disetujui.
@@ -34,8 +34,8 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; pr
 
 ## Checkpoint terakhir
 CHECKPOINT — PHASE-0-DOCUMENTATION
-- Task: dokumentasi Phase 0 disusun.
+- Task: dokumentasi fondasi Phase 0 disusun.
 - Files: docs/PRD_ANALYSIS.md, docs/DATABASE.md, docs/ARCHITECTURE.md, docs/ai-agent/*, README.md.
-- Tests: verifikasi isi dan struktur GitHub setelah commit; belum ada pengujian aplikasi.
+- Tests: dokumen dan struktur GitHub berhasil diverifikasi; aplikasi belum diuji.
 - Next: review keputusan TASK-002/003.
-- Commit: diisi setelah commit terverifikasi.
+- Commit Reference: 2099a182954d81056505f94c60059304a6311423.
