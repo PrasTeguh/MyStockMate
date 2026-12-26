@@ -1,85 +1,59 @@
-# Figma StockMate — Design Export
+# Aset Desain Figma StockMate
 
-This directory documents the source design export used by TASK-005. Under approved PRD v3.3, these committed SVGs are the operational implementation source; the Figma file remains the upstream authoring and provenance reference.
+Direktori ini menyimpan aset SVG hasil ekspor desain Figma untuk membantu pemeriksaan visual, implementasi antarmuka, dan proses serah terima desain.
 
-## Source archive
+**Dokumen acuan produk:** [PRD MyStockMate.md](../../PRD%20MyStockMate.md).
 
-- [Figma StockMate.zip](../../Figma%20StockMate.zip) — original Figma export archive.
-- Official Figma file: https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1
+**Berkas desain sumber:** [Figma StockMate](https://www.figma.com/design/H1tZg4D5ylhHbzq4TSqqg5/StockMate?node-id=0-1).
 
-The archive contains 62 SVG files. All 62 SVGs are also extracted as individual files in `assets/` for direct inspection and implementation. The ZIP is retained as the original source archive.
+## Peran PRD dan Figma
 
-## Design foundations
+- **PRD MyStockMate.md** menjadi acuan utama kebutuhan produk, ruang lingkup fitur, prioritas, teknologi, arsitektur, dan tahapan pengembangan.
+- **Figma** menjadi acuan visual UI/UX, termasuk design system, komponen, tata letak layar, tema, dan interaksi yang dirancang.
+- **Aset SVG di direktori ini** merupakan hasil ekspor untuk referensi dan implementasi; aset ini bukan pengganti dokumen PRD maupun berkas desain Figma sumber.
 
-- StockMate Color Tokens.svg
-- StockMate Typography.svg
-- StockMate Layout Scale.svg
-- StockMate Component Library.svg
-- StockMate Handoff.svg
+Keberadaan suatu layar di Figma tidak otomatis berarti fiturnya termasuk MVP, sudah diprioritaskan, atau telah selesai diimplementasikan. Sebelum mengembangkan layar atau fitur, cocokkan dengan ruang lingkup dan roadmap pada PRD. Jika terdapat ketidaksesuaian, jangan mengubah kebutuhan produk hanya berdasarkan gambar; catat perbedaannya dan ikuti keputusan produk yang terdokumentasi.
 
-## Light-theme screens
+## Struktur direktori
 
-- Splash Screen.svg
-- Onboarding.svg
-- Login.svg
-- Registration.svg
-- Home Dashboard.svg
-- Inventory List.svg
-- Inventory Detail.svg
-- Add Item.svg
-- Edit Item.svg
-- Stock In.svg
-- Stock Out.svg
-- Transaction History.svg
-- Expiry Management.svg
-- Shopping List.svg
-- Shopping List Detail.svg
-- Shopping List Detail · Item Checked.svg
-- Household Management.svg
-- Family Members.svg
-- User Profile.svg
-- Settings.svg
-- Theme Settings.svg
-- Theme Settings · Light Selected.svg
-- Notifications.svg
-- Backup & Sync.svg
-- Analytics.svg
-- Smart Replenishment.svg
-- Subscription & Premium.svg
-- Offline State.svg
-- Error State.svg
+```text
+docs/figma-export/
+├── README.md
+└── assets/
+    ├── foundations/
+    │   ├── StockMate Color Tokens.svg
+    │   ├── StockMate Typography.svg
+    │   ├── StockMate Layout Scale.svg
+    │   ├── StockMate Component Library.svg
+    │   └── StockMate Handoff.svg
+    └── screens/
+        ├── light/
+        │   └── 29 berkas SVG layar tema terang
+        └── dark/
+            └── 28 berkas SVG layar tema gelap
+```
 
-## Dark-theme screens
+## Isi aset
 
-- Dark · Splash Screen.svg
-- Dark · Onboarding.svg
-- Dark · Login.svg
-- Dark · Registration.svg
-- Dark · Home Dashboard.svg
-- Dark · Inventory List.svg
-- Dark · Inventory Detail.svg
-- Dark · Add Item.svg
-- Dark · Edit Item.svg
-- Dark · Stock In.svg
-- Dark · Stock Out.svg
-- Dark · Transaction History.svg
-- Dark · Expiry Management.svg
-- Dark · Shopping List.svg
-- Dark · Shopping List Detail.svg
-- Dark · Shopping List Detail · Item Checked.svg
-- Dark · Household Management.svg
-- Dark · Family Members.svg
-- Dark · User Profile.svg
-- Dark · Settings.svg
-- Dark · Theme Settings.svg
-- Dark · Notifications.svg
-- Dark · Backup & Sync.svg
-- Dark · Analytics.svg
-- Dark · Smart Replenishment.svg
-- Dark · Subscription & Premium.svg
-- Dark · Offline State.svg
-- Dark · Error State.svg
+| Kelompok | Jumlah | Lokasi |
+| --- | ---: | --- |
+| Design foundations | 5 SVG | [assets/foundations](./assets/foundations/) |
+| Layar tema terang | 29 SVG | [assets/screens/light](./assets/screens/light/) |
+| Layar tema gelap | 28 SVG | [assets/screens/dark](./assets/screens/dark/) |
+| **Total** | **62 SVG** | `assets/` |
 
-## Product alignment notes
+Kelompok foundations mencakup token warna, tipografi, skala tata letak, pustaka komponen, dan handoff desain. Kelompok screens berisi rancangan layar aplikasi dalam tema terang dan gelap.
 
-The Figma export is a visual reference, not authority to override approved PRD v3.3 decisions. In particular, screens or components named Subscription & Premium, Analytics, Smart Replenishment, Household Management, or Offline State must be reconciled with the approved roadmap and product constraints before implementation. The app remains login-required, online-first, and has no paid tiers, paywall, or usage limits.
+## Pedoman implementasi
+
+1. Baca PRD sebelum memulai implementasi.
+2. Gunakan Figma dan SVG sebagai referensi visual; jangan menebak ulang spesifikasi yang sudah tersedia.
+3. Terapkan design tokens secara konsisten, bukan menyalin nilai warna atau jarak secara acak ke setiap komponen.
+4. Pastikan tampilan mendukung Light Theme dan Dark Theme sesuai kebutuhan PRD.
+5. Pertahankan pendekatan Mobile First dan implementasi frontend HTML, CSS, serta Vanilla JavaScript (native ES Modules) sesuai PRD.
+6. Implementasikan fitur berdasarkan prioritas dan kriteria penerimaan pada roadmap, bukan semata-mata berdasarkan urutan berkas SVG.
+7. Jika desain dan PRD tampak tidak selaras, dokumentasikan temuan dan minta keputusan sebelum membuat perubahan ruang lingkup.
+
+## Catatan
+
+Aset di sini adalah ekspor desain untuk referensi pengembangan. Perubahan pada desain sumber sebaiknya diselaraskan dengan aset ekspor dan dokumentasi implementasi agar tidak terjadi perbedaan antara desain, PRD, dan aplikasi.
