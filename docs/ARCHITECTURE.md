@@ -121,15 +121,17 @@ Backend harus:
 
 ## 6. Domain stok, batch, dan kedaluwarsa
 
-- Saldo operasional dicatat per batch; total saldo item dihitung dari seluruh batch.
+- Saldo operasional dicatat per batch; saldo batch adalah sumber kebenaran dan total saldo item dihitung dari seluruh batch (ADR-014).
 - Tanggal kedaluwarsa opsional dan disimpan pada batch, bukan pada item.
 - Stock In menambah saldo batch; Adjustment menetapkan jumlah akhir fisik batch; Stock Out mengurangi satu atau beberapa batch.
 - Stock Out memakai FEFO sebagai default. Batch bertanggal terdekat didahulukan; batch tanpa tanggal ditempatkan setelah batch bertanggal. Batch expired tidak dipilih otomatis.
 - Pengguna dapat mengubah alokasi manual. Pemilihan batch expired memerlukan peringatan dan konfirmasi.
-- Setiap transaksi memiliki header dan satu atau beberapa batch entries yang menyimpan saldo sebelum, sesudah, dan delta.
+- Setiap transaksi memiliki satu header dan satu atau beberapa batch entries yang menyimpan saldo sebelum, sesudah, dan delta; satu header dapat mencakup beberapa batch (ADR-014).
 - Transaksi posted bersifat append-only; koreksi memakai reversal/koreksi baru.
 - Di IndexedDB, mutasi batch, header, entries, dan outbox harus berada dalam satu readwrite transaction. Di D1, mutasi dan ledger harus atomik.
-- Untuk MVP, rekomendasi database adalah menghitung agregat stok item dari batch, bukan menyimpan salinan quantity yang dapat drift.
+- Untuk MVP, agregat stok item dihitung dari batch; tidak ada `items.quantity` agregat yang dapat diedit (ADR-014).
+- Batch tanpa expiry ditempatkan setelah batch bertanggal pada FEFO otomatis. Status expired dihitung dari expiry date terhadap tanggal lokal yang berlaku; timezone acuan masih terbuka (ADR-014).
+- Guest menggunakan `local_space_id`; data Cloud menggunakan `household_id` (ADR-014).
 - Domain service menangani validasi FEFO, stok tersedia, konversi unit, dan permission.
 
 ## 7. Offline-first dan sinkronisasi

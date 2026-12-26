@@ -1,7 +1,7 @@
 # Database Blueprint MyStockMate
 
-- Versi: 0.2 — revisi desain batch
-- Status: PROPOSAL UNTUK REVIEW; belum disetujui sebagai schema final dan belum menjadi migration produksi.
+- Versi: 0.3 — model batch disetujui secara konseptual
+- Status: MODEL KONSEPTUAL DISETUJUI (ADR-014); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
 - Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-013, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
@@ -246,6 +246,7 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Constraint stok non-negatif dan atomisitas dijelaskan.
 - [ ] Presisi, unit catalog, timezone, reversal edge cases, dan sync conflict ditetapkan.
 - [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
-- [ ] Proposal database disetujui Product Owner.
+- [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
+- [ ] Detail schema fisik, presisi/unit/timezone, reversal edge cases, sync conflict, dan import mapping diselesaikan sebelum migration produksi.
 
-Blueprint ini adalah proposal desain; belum boleh diterjemahkan menjadi migration produksi sebelum keputusan terbuka dan persetujuan diselesaikan.
+Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Blueprint schema fisik tetap merupakan proposal dan belum boleh diterjemahkan menjadi migration produksi sebelum keputusan teknis terbuka diselesaikan.

@@ -1,7 +1,7 @@
 # Review Desain Database MyStockMate — Batch
 
 - Tanggal: 2026-12-27
-- Status: Rekomendasi teknis untuk review Product Owner
+- Status: DB-REC-01 s.d. DB-REC-05 DISETUJUI melalui ADR-014
 - Blueprint terkait: `docs/DATABASE.md` v0.2
 
 ## Temuan utama
@@ -33,7 +33,7 @@ stock_transactions
 - Pilihan batch expired secara manual perlu warning dan confirmation.
 - Stock In/Out/Adjustment, stok non-negatif, append-only ledger, reversal, dan atomic mutation.
 
-## Rekomendasi teknis yang perlu persetujuan
+## Rekomendasi teknis yang telah disetujui
 
 - **DB-REC-01:** Saldo batch menjadi sumber kebenaran; total item dihitung dari SUM batch, tanpa menyimpan quantity agregat yang dapat diedit.
 - **DB-REC-02:** Gunakan satu header transaksi per aksi/item dan banyak batch entries untuk semua mutasi batch.
@@ -41,7 +41,7 @@ stock_transactions
 - **DB-REC-04:** Batch tanpa expiry ditempatkan setelah batch bertanggal pada alokasi FEFO.
 - **DB-REC-05:** Expired ditentukan dari expiry_date terhadap tanggal lokal yang berlaku; zona waktu perlu ditetapkan.
 
-## Keputusan yang masih perlu dibahas
+## Keputusan teknis yang masih perlu dibahas
 
 1. Presisi kuantitas dan daftar satuan.
 2. Zona waktu penentuan tanggal expired.
@@ -49,4 +49,4 @@ stock_transactions
 4. Kebijakan konflik dua perangkat yang melakukan Stock Out offline pada batch sama.
 5. Strategi import Guest ke Household cloud yang sudah memiliki data.
 
-Tidak ada migration SQL produksi yang dibuat pada tahap review ini.
+Kelima rekomendasi di atas telah disetujui Product Owner pada 2026-12-27 dan dicatat sebagai ADR-014. Tidak ada migration SQL produksi yang dibuat pada tahap review ini.
