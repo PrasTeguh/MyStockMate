@@ -1,11 +1,11 @@
 # Progress MyStockMate
 
-- Last updated: 2026-12-26
+- Last updated: 2026-12-27
 - Current Phase: Phase 0 — Project Foundation
 - Current Task: Review/approval TASK-002 dan TASK-003
 
 ## Ringkasan
-Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Proposal arsitektur dan database masih menunggu penyelesaian keputusan teknis terbuka.
+Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login juga disetujui; data Guest tetap lokal dan login hanya diperlukan untuk layanan cloud. Proposal arsitektur dan database masih menunggu penyelesaian keputusan teknis terbuka.
 
 ## Task selesai
 - [x] TASK-001 — PRD Analysis.
@@ -24,7 +24,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 5. Lanjut Phase 1 sesuai keputusan MVP dan Figma.
 
 ## Known issues / keputusan terbuka
-- Guest/login dan model household belum diputuskan.
+- Guest Mode telah diputuskan (ADR-009); model household cloud dan proses migrasi/claim data Guest masih terbuka.
 - Kebijakan expiry per item/batch belum diputuskan.
 - Aturan transaksi, stok negatif, dan satuan belum lengkap.
 - Konflik sinkronisasi belum ditetapkan.
@@ -37,5 +37,5 @@ CHECKPOINT — PHASE-0-DOCUMENTATION
 - Files: docs/PRD_ANALYSIS.md, docs/DATABASE.md, docs/ARCHITECTURE.md, docs/ai-agent/*, README.md.
 - Tests: dokumen dan struktur GitHub berhasil diverifikasi; aplikasi belum diuji.
 - Next: review keputusan TASK-002/003.
-- Keputusan baru: ADR-008 — MVP subset Free Plan disetujui.
+- Keputusan: ADR-008 — MVP subset Free Plan disetujui; ADR-009 — Guest Mode lokal tanpa login disetujui (2026-12-27).
 - Commit Reference: 0d671e91e6c065982d950e0bce0c4ffc69b3f6f6.

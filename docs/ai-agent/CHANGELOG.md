@@ -13,3 +13,10 @@
 - Pemilik produk menyetujui MVP sebagai subset fitur Free Plan.
 - Mencatat keputusan sebagai ADR-008 dan menandai pertanyaan Q-001 terselesaikan.
 - Memperbarui analisis PRD, README, task, dan progress.
+
+## 2026-12-27 — Guest Mode decision
+- Pemilik produk menyetujui Guest Mode tanpa login untuk fitur MVP lokal.
+- Data Guest disimpan di IndexedDB pada perangkat; login hanya diperlukan untuk layanan cloud.
+- Menambahkan ADR-009 dan menyelesaikan OPEN-002.
+- Memperbarui analisis PRD, arsitektur, database blueprint, task, dan progress.
+- Model household cloud serta proses claim/import/merge Guest-to-cloud tetap terbuka.

@@ -84,7 +84,26 @@ Backend harus:
 - Tidak mempercayai entitlement Premium dari client.
 - Menyimpan konfigurasi rahasia sebagai environment/bindings, bukan source code.
 
-## 5. Offline-first dan sinkronisasi
+## 5. Guest Mode, akun, dan household
+
+### Guest Mode (disetujui)
+- Aplikasi dapat dibuka dan fitur MVP lokal digunakan tanpa registrasi/login.
+- Guest data disimpan di IndexedDB pada perangkat/instalasi tersebut.
+- Domain service dan repository lokal tidak boleh mensyaratkan user ID cloud.
+- Operasi inti tetap tersedia offline.
+- Guest Mode tidak melakukan cloud sync atau cloud backup secara otomatis.
+
+### Layanan cloud
+- Login diperlukan hanya saat pengguna memilih layanan cloud.
+- Setelah autentikasi, server mengelola identitas user dan household cloud serta otorisasi.
+- Login tidak boleh diam-diam menghapus atau menimpa data lokal.
+- Alur klaim/impor/penggabungan data Guest ke household cloud harus eksplisit, dapat dibatalkan sebelum konfirmasi, dan memiliki strategi backup/rollback.
+- Pengguna harus diberi tahu jika data lokal tidak akan ikut dipindahkan atau jika ada konflik.
+
+### Model data
+Pisahkan `local_space_id`/identitas instalasi lokal dari `user_id` dan `household_id` cloud. Jangan memaksakan foreign key user cloud pada record lokal. Pemetaan lokal-ke-cloud dibuat saat proses migrasi/claim disetujui. Detail multi-member/family sharing tetap mengikuti entitlement dan keputusan produk terpisah.
+
+## 6. Offline-first dan sinkronisasi
 
 ### Operasi lokal
 1. UI mengirim command ke domain service.
@@ -106,7 +125,7 @@ Strategi konflik final belum ditetapkan. Jangan mengasumsikan last-write-wins un
 
 Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkronisasi data. Jangan menjanjikan eksekusi background yang tidak dijamin browser.
 
-## 6. Alur data utama
+## 7. Alur data utama
 
 **Operasi stok lokal:** UI → Feature Module → Domain Service → IndexedDB transaction (item + stock transaction + outbox) → UI refresh.
 
@@ -114,7 +133,7 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 
 **Gambar:** UI → local metadata/blob bila offline → upload API bertanda tangan/terotorisasi → R2 (opsional). Detail belum final.
 
-## 7. Keamanan dan privasi
+## 8. Keamanan dan privasi
 
 - HTTPS untuk seluruh komunikasi cloud.
 - Validasi dan otorisasi di server.
@@ -123,16 +142,16 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - Data lokal harus dapat diekspor/dihapus sesuai kebijakan produk yang akan ditetapkan.
 - Jangan mengirim data rumah tangga ke layanan pihak ketiga tanpa persetujuan dan dasar yang jelas.
 
-## 8. Deployment
+## 9. Deployment
 
 - GitHub Pages saat ini hanya untuk preview frontend statis.
 - Backend produksi direncanakan menggunakan Cloudflare Workers.
 - Pilihan frontend produksi antara Cloudflare Pages dan static asset hosting Workers masih terbuka.
 - Base path dan API origin harus dikonfigurasi tanpa mengikat kode ke satu environment.
 
-## 9. Keputusan yang masih terbuka
+## 10. Keputusan yang masih terbuka
 
-- Mode guest dan kapan akun diperlukan.
+- Model household cloud, klaim/impor data Guest, dan pemetaan local_space ke akun/household.
 - Model household lokal vs household cloud.
 - Kontrak API dan strategi autentikasi.
 - Kebijakan konflik kuantitas.
@@ -140,12 +159,13 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - Target hosting frontend produksi.
 - Kebijakan retry, batas batch, dan retensi outbox.
 
-## 10. Kriteria penerimaan TASK-002
+## 11. Kriteria penerimaan TASK-002
 
 - [x] Frontend architecture dan batas modul dijelaskan.
 - [x] Backend Cloudflare target dijelaskan.
 - [x] Alur offline dan sinkronisasi awal dijelaskan.
 - [x] Data flow utama dijelaskan.
-- [ ] Keputusan terbuka disetujui pemilik produk.
+- [x] Kebijakan Guest Mode dan kebutuhan login untuk layanan cloud disetujui.
+- [ ] Model household cloud dan proses migrasi data Guest disetujui.
 
 Status TASK-002: proposal arsitektur disusun; persetujuan final masih diperlukan.

@@ -99,8 +99,8 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 | ID | Pertanyaan | Mengapa penting | Rekomendasi awal |
 |---|---|---|---|
 | Q-001 | Apakah MVP secara resmi sama dengan subset Free Plan? | Menentukan prioritas Phase 1–3 | DISETUJUI: MVP adalah subset fitur Free Plan; Premium dan fitur lanjutan di luar MVP awal. |
-| Q-002 | Apakah pengguna harus login untuk memakai fitur lokal? | Mempengaruhi onboarding dan model data | Izinkan mode lokal/guest; akun diperlukan saat fitur cloud dipakai, jika disetujui |
-| Q-003 | Apakah satu household dapat memiliki beberapa anggota di Free? | PRD menyebut satu household Free tetapi Family Sharing Premium | Pisahkan household lokal pribadi dari household cloud bersama |
+| Q-002 | Apakah pengguna harus login untuk memakai fitur lokal? | Mempengaruhi onboarding dan model data | DISETUJUI: Guest Mode tanpa login; data tersimpan lokal. Login hanya untuk layanan cloud. |
+| Q-003 | Bagaimana household lokal Guest menjadi household cloud setelah login? | Mempengaruhi ownership, migrasi, dan otorisasi | Guest memiliki ruang data lokal privat tanpa user cloud; saat login, proses klaim/impor data harus eksplisit dan tidak menghapus data lokal sebelum konfirmasi. Detail household cloud dan family sharing tetap terbuka. |
 | Q-004 | Apakah stok kedaluwarsa dicatat per item atau batch? | Menentukan entity dan UI | MVP per item; batch sebagai perluasan, sesuai catatan PRD |
 | Q-005 | Apakah semua jenis transaksi boleh mengubah stok? | Menentukan aturan domain | Definisikan efek kuantitas tiap jenis transaksi dan validasi stok negatif |
 | Q-006 | Apa aturan konflik sinkronisasi? | Risiko kehilangan data | Transaksi append-only, operasi idempotent; kebijakan rekonsiliasi kuantitas harus disepakati |
@@ -115,7 +115,7 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 
 **Harus diputuskan sebelum Phase 1/2 mengunci desain dan struktur:**
 - ~~Scope MVP (Q-001).~~ (sudah diputuskan: subset Free Plan).
-- Mode guest/login dan model household (Q-002, Q-003).
+- Model household cloud dan family sharing (Q-003); perilaku Guest Mode sudah disetujui.
 - Expiry per item atau batch pada MVP (Q-004).
 - Definisi transaksi dan aturan stok negatif (Q-005).
 - Satuan dan konversi (Q-007).
@@ -132,7 +132,13 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 
 MVP MyStockMate adalah subset fitur Free Plan pada PRD v3.0. Fitur Premium dan fitur lanjutan tidak termasuk MVP awal. Rincian fitur MVP yang diturunkan pada Bagian 2 menjadi baseline scope untuk desain dan implementasi, dengan catatan bahwa keputusan teknis lain (akun/guest, household, expiry, transaksi, dan satuan) tetap harus diselesaikan.
 
-## 10. Kriteria selesai TASK-001
+## 10. Keputusan Guest Mode yang disetujui
+
+Pada 2026-12-27, pemilik produk menyetujui penggunaan tanpa login terlebih dahulu (Guest Mode). Pengguna dapat menjalankan fitur MVP dengan data disimpan lokal di perangkat melalui IndexedDB. Login hanya diwajibkan ketika pengguna memilih layanan cloud. Guest Mode tidak berarti data otomatis tersinkron atau tercadangkan ke cloud. Proses saat login (klaim, impor, atau penggabungan data lokal ke household cloud), penanganan konflik, serta konsekuensi pergantian akun/perangkat harus dirancang dan dikonfirmasi sebelum implementasi sinkronisasi.
+
+Implikasi MVP: aplikasi harus dapat membuat dan menggunakan identitas instalasi/ruang data lokal tanpa user ID cloud. Model akun cloud dan household cloud tidak boleh menjadi prasyarat untuk CRUD inventaris lokal.
+
+## 11. Kriteria selesai TASK-001
 
 - [x] Kebutuhan produk dirangkum.
 - [x] Kandidat MVP diidentifikasi dan dibedakan dari scope final.

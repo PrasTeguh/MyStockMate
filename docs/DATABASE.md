@@ -16,7 +16,21 @@
 - Perubahan stok dan catatan transaksi harus atomik.
 - Hindari hard delete untuk transaksi audit; gunakan status/soft delete untuk entity yang perlu disinkronkan.
 
-## 2. Kandidat entity
+## 2. Model penyimpanan lokal Guest dan cloud
+
+### IndexedDB lokal
+Setiap instalasi aplikasi memiliki ruang data lokal yang tidak bergantung pada akun. Kandidat metadata:
+- `local_space_id`: UUID yang dibuat client untuk ruang data lokal.
+- `installation_id`: identitas instalasi/perangkat untuk diagnostik dan pengelolaan sync (bukan kredensial autentikasi).
+- `schema_version`: versi schema lokal untuk migrasi IndexedDB.
+- `cloud_household_id`: nullable; hanya diisi setelah pengguna memilih dan menyelesaikan proses koneksi/migrasi ke household cloud.
+
+Record inventory, categories, storage locations, shopping lists, dan stock transactions milik Guest di-scope ke `local_space_id`. Tidak boleh ada constraint yang mensyaratkan `user_id` cloud agar data lokal dapat dibuat atau dibaca. UUID client-generated memungkinkan operasi offline.
+
+### Database cloud
+Cloud D1 menyimpan data akun/household yang sudah terautentikasi. `user_id` dan `household_id` cloud hanya berlaku untuk data yang sudah di-claim/sync ke cloud. Pemetaan dari local record ID ke cloud record ID perlu stabil dan idempotent.
+
+## 3. Kandidat entity
 
 | Entity | Tujuan | Catatan |
 |---|---|---|
@@ -34,7 +48,7 @@
 | entitlements | Hak akses fitur | Jangan dipercaya dari client |
 | item_images (opsional) | Metadata objek gambar | File dapat disimpan di R2 |
 
-## 3. Relasi konseptual
+## 4. Relasi konseptual
 
 ```text
 users ──< household_members >── households
@@ -51,7 +65,7 @@ items ──< item_images (optional)
 
 Relasi yang perlu diputuskan: apakah household lokal dibuat tanpa user cloud, dan bagaimana migrasinya saat pengguna mendaftar.
 
-## 4. Field inti (konseptual)
+## 5. Field inti (konseptual)
 
 ### items
 - id: UUID primary key.
@@ -92,7 +106,7 @@ Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuanti
 - Baris: id, shopping_list_id, item_id nullable, item_name_snapshot, quantity, unit, is_checked, created_at, updated_at.
 - Snapshot nama/unit menjaga daftar tetap bermakna jika item katalog berubah atau dihapus.
 
-## 5. Primary key dan constraint
+## 6. Primary key dan constraint
 
 - UUID sebagai primary key lintas perangkat agar record dapat dibuat offline tanpa meminta ID server.
 - UNIQUE(operation_id) untuk idempotency operasi transaksi/sinkronisasi, dengan scope unik yang disepakati.
@@ -102,7 +116,7 @@ Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuanti
 - CHECK quantity_delta != 0 bila transaksi nol tidak bermakna.
 - Validasi enum transaksi di service dan constraint database bila didukung.
 
-## 6. Index awal
+## 7. Index awal
 
 - items(household_id, name).
 - items(household_id, category_id).
@@ -118,7 +132,7 @@ Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuanti
 
 Index final harus divalidasi dengan query nyata dan EXPLAIN; hindari index berlebihan.
 
-## 7. Konsistensi stok
+## 8. Konsistensi stok
 
 Saldo item harus konsisten dengan ledger transaksi. Dua pendekatan yang perlu dievaluasi:
 1. Menyimpan quantity sebagai saldo terdenormalisasi di items dan memperbaruinya atomik bersama ledger.
@@ -126,7 +140,7 @@ Saldo item harus konsisten dengan ledger transaksi. Dua pendekatan yang perlu di
 
 Rekomendasi awal: saldo tersimpan pada items untuk pembacaan cepat, dengan setiap mutasi dilakukan dalam transaksi database yang juga menulis stock_transactions. Sediakan rekonsiliasi saldo vs ledger untuk mendeteksi drift. Aturan ini harus ditinjau saat TASK-402/Phase 6.
 
-## 8. Strategi migrasi
+## 9. Strategi migrasi
 
 - Simpan migration SQL berurutan dan immutable di direktori backend yang ditentukan saat TASK-401/402, misalnya `backend/migrations/0001_initial_schema.sql`.
 - Setiap migration memiliki nomor unik dan hanya dijalankan sekali.
@@ -135,9 +149,9 @@ Rekomendasi awal: saldo tersimpan pada items untuk pembacaan cepat, dengan setia
 - Catat versi schema yang diterapkan.
 - Perubahan schema harus menyertakan rencana kompatibilitas untuk versi client lama dan sinkronisasi offline.
 
-## 9. Hal yang belum diputuskan
+## 10. Hal yang belum diputuskan
 
-1. Model guest/local household dan migrasi ke akun.
+1. Model household cloud/family sharing dan proses klaim/impor Guest ke cloud (Guest Mode sendiri sudah disetujui).
 2. Apakah kategori bawaan global atau disalin per household.
 3. Batch expiry pada fase lanjutan.
 4. Presisi decimal dan daftar satuan yang didukung.
@@ -146,12 +160,13 @@ Rekomendasi awal: saldo tersimpan pada items untuk pembacaan cepat, dengan setia
 7. Apakah ledger menjadi sumber kebenaran tunggal atau saldo terdenormalisasi.
 8. Retensi transaksi, operasi sinkronisasi, dan data akun.
 
-## 10. Kriteria penerimaan TASK-003
+## 11. Kriteria penerimaan TASK-003
 
 - [x] Kandidat entity dan relasi dicatat.
 - [x] Primary key dan constraint awal ditentukan.
 - [x] Index awal diusulkan.
 - [x] Strategi migrasi didokumentasikan.
-- [ ] Aturan domain dan model household disetujui sebelum migration produksi.
+- [x] Prinsip Guest Mode tanpa user ID cloud pada data lokal dicatat.
+- [ ] Model household cloud dan pemetaan/migrasi local-to-cloud disetujui sebelum migration produksi.
 
 Blueprint ini belum boleh langsung diterjemahkan menjadi migration produksi sebelum pertanyaan terbuka diselesaikan.
