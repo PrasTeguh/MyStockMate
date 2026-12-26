@@ -39,4 +39,25 @@
 - Matriks role berlaku pada Free dan Premium; entitlement paket dipisahkan dari role.
 - Menetapkan prinsip minimal satu Owner, transfer ownership sebelum Owner keluar, backend-enforced authorization, dan pencatatan aktor transaksi stok.
 - Memperbarui keputusan, arsitektur, database blueprint, analisis PRD, task, dan progress.
-\n## 2026-12-27 — Core inventory business rules\n- Pemilik produk menyetujui aturan bisnis inti MVP melalui ADR-013.\n- Stok dan expiry dicatat per batch; Stock Out memakai FEFO sebagai default dengan pilihan manual dan konfirmasi khusus untuk batch kedaluwarsa.\n- Menetapkan Stock In, Stock Out, Adjustment absolute, larangan stok negatif, transaksi append-only dengan reversal, satuan dasar dan konversi terkurasi, serta arsip item yang memiliki riwayat.\n- Menambahkan `docs/BUSINESS_RULES.md` dan `docs/ADR-013-BUSINESS-RULES.md`; menyelaraskan blueprint database, arsitektur, keputusan, task, dan progress.\n\n## 2026-12-27 — Database batch model review\n- Revisi `docs/DATABASE.md` ke proposal v0.2: saldo per batch, `stock_transaction_batch_entries`, FEFO, constraint, dan transaksi atomik.\n- Memisahkan scope Guest (`local_space_id`) dari Household cloud (`household_id`).\n- Merekomendasikan agregat item dihitung dari saldo batch untuk menghindari sumber kebenaran ganda.\n- Merapikan bagian domain batch pada `docs/ARCHITECTURE.md`; TASK-003 tetap IN_PROGRESS menunggu persetujuan.\n
+
+## 2026-12-27 — Core inventory business rules
+- Pemilik produk menyetujui aturan bisnis inti MVP melalui ADR-013.
+- Stok dan expiry dicatat per batch; Stock Out memakai FEFO sebagai default dengan pilihan manual dan konfirmasi khusus untuk batch kedaluwarsa.
+- Menetapkan Stock In, Stock Out, Adjustment absolute, larangan stok negatif, transaksi append-only dengan reversal, satuan dasar dan konversi terkurasi, serta arsip item yang memiliki riwayat.
+- Menambahkan `docs/BUSINESS_RULES.md` dan `docs/ADR-013-BUSINESS-RULES.md`; menyelaraskan blueprint database, arsitektur, keputusan, task, dan progress.
+
+## 2026-12-27 — Database batch model review
+- Revisi `docs/DATABASE.md` ke proposal v0.2: saldo per batch, `stock_transaction_batch_entries`, FEFO, constraint, dan transaksi atomik.
+- Memisahkan scope Guest (`local_space_id`) dari Household cloud (`household_id`).
+- Merekomendasikan agregat item dihitung dari saldo batch untuk menghindari sumber kebenaran ganda.
+- Merapikan bagian domain batch pada `docs/ARCHITECTURE.md`; TASK-003 tetap IN_PROGRESS menunggu persetujuan.
+
+
+## 2026-12-27 — Database batch model decision (ADR-014)
+- Product Owner menyetujui DB-REC-01 s.d. DB-REC-05.
+- Menetapkan saldo batch sebagai sumber kebenaran dan agregat item dihitung dari saldo batch.
+- Menetapkan satu header transaksi dengan banyak batch entries untuk seluruh mutasi batch.
+- Memisahkan Guest `local_space_id` dari Cloud `household_id`.
+- Menetapkan batch tanpa expiry setelah batch bertanggal pada FEFO otomatis dan status expired dihitung dinamis dari tanggal lokal.
+- Menambahkan `docs/ADR-014-DATABASE-BATCH-MODEL.md`; memperbarui database, arsitektur, keputusan, review, task, dan progress.
+- TASK-003 tetap IN_PROGRESS sampai detail schema fisik dan keputusan teknis terbuka diselesaikan.

@@ -2,7 +2,7 @@
 
 - Versi: 0.3 — model batch disetujui secara konseptual
 - Status: MODEL KONSEPTUAL DISETUJUI (ADR-014); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
-- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-013, dan `docs/BUSINESS_RULES.md`.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-014, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
 
