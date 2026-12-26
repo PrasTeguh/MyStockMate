@@ -105,10 +105,18 @@ Backend harus:
 
 ### Model akun dan Household (ADR-011)
 - Relasi akun dan Household bersifat many-to-many: satu akun dapat menjadi anggota beberapa Household, dan satu Household dapat memiliki beberapa anggota.
-- `household_members` menjadi relasi keanggotaan dan menyimpan role/izin anggota; user yang mengikuti Household bukan otomatis pemiliknya.
+- `household_members` menjadi relasi keanggotaan dan menyimpan salah satu dari tiga role (ADR-012): `owner`, `member`, atau `viewer`; user yang mengikuti Household bukan otomatis pemiliknya.
 - Batas jumlah Household yang dapat dibuat/dimiliki ditentukan oleh entitlement paket. Rekomendasi awal: Free maksimal 1 Household; Premium dapat membuat lebih dari 1 Household. Angka dan aturan entitlement harus divalidasi di backend.
-- Batas pembuatan/ownership tidak otomatis membatasi jumlah Household yang dapat diikuti melalui undangan. Batas keanggotaan dan izin tiap role masih perlu ditetapkan.
-- Inventaris, kategori, lokasi penyimpanan, daftar belanja, dan transaksi cloud di-scope ke `household_id`; akses diperiksa berdasarkan membership dan role.
+- Batas pembuatan/ownership tidak otomatis membatasi jumlah Household yang dapat diikuti melalui undangan. Batas keanggotaan masih perlu ditetapkan.
+- Inventaris, kategori, lokasi penyimpanan, daftar belanja, dan transaksi cloud di-scope ke `household_id`; akses diperiksa di backend berdasarkan membership dan role.
+
+### Role dan otorisasi Household (ADR-012)
+- `owner`: kendali penuh atas data Household; dapat mengelola inventaris termasuk menghapus item, melakukan seluruh transaksi stok, mengelola anggota/role, mengubah pengaturan, serta menghapus Household atau memindahkan kepemilikan.
+- `member`: dapat melihat, menambah, dan mengubah inventaris; melakukan Stock In, Stock Out, dan Adjustment; mengelola Shopping List; serta melihat riwayat transaksi. Tidak dapat menghapus inventaris, mengelola anggota/role, atau mengubah pengaturan Household.
+- `viewer`: hanya dapat melihat inventaris, status stok, Shopping List, dan riwayat transaksi.
+- Tiga role ini berlaku sebagai model izin dasar pada Free maupun Premium; entitlement paket mengatur fitur/kuota, bukan mengubah definisi role.
+- Setiap Household cloud harus memiliki minimal satu Owner. Owner tidak dapat meninggalkan/menghapus keanggotaannya sendiri sebelum kepemilikan dialihkan. Perubahan role, undangan, dan penghapusan anggota hanya dapat dilakukan Owner.
+- Semua endpoint memvalidasi role di backend; menyembunyikan kontrol pada UI bukan mekanisme keamanan. Operasi stok menyimpan identitas aktor untuk audit.
 - Pisahkan `local_space_id`/identitas instalasi lokal dari `user_id` dan `household_id` cloud. Jangan memaksakan foreign key user cloud pada record lokal. Pemetaan lokal-ke-cloud dibuat saat proses migrasi/claim disetujui.
 
 ## 6. Offline-first dan sinkronisasi
@@ -175,6 +183,7 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - [x] Data flow utama dijelaskan.
 - [x] Kebijakan Guest Mode dan kebutuhan login untuk layanan cloud disetujui.
 - [x] Model relasi Household many-to-many dan pembedaan batas pembuatan vs keanggotaan disetujui (ADR-011).
-- [ ] Detail entitlement, role/permission, dan konflik impor ke Household yang sudah berisi data ditetapkan.
+- [x] Model role dasar Household dan batas permission disetujui (ADR-012).
+- [ ] Detail entitlement/batas keanggotaan dan konflik impor ke Household yang sudah berisi data ditetapkan.
 
 Status TASK-002: model relasi Household disetujui; detail teknis dan aturan domain lain masih perlu diselesaikan.

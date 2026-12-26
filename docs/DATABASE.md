@@ -36,7 +36,7 @@ Cloud D1 menyimpan data akun/household yang sudah terautentikasi. `user_id` dan 
 |---|---|---|
 | users | Identitas akun cloud | Detail provider/login belum diputuskan |
 | households | Ruang lingkup kepemilikan inventaris | Model lokal/guest perlu keputusan |
-| household_members | Relasi user dan household serta role | Owner, Admin, Member, Viewer |
+| household_members | Relasi user dan household serta role | Owner, Member, Viewer (ADR-012) |
 | categories | Kategori barang | Mendukung kategori bawaan dan custom |
 | storage_locations | Lokasi penyimpanan | Scope household |
 | items | Katalog barang dan saldo stok saat ini | Item ID, nama, kategori, satuan, minimum stock, harga, barcode, notes |
@@ -75,11 +75,20 @@ Relasi akun-Household many-to-many disetujui melalui ADR-011. `household_members
 
 ### `household_members`
 - `household_id`, `user_id`: foreign keys; pasangan menjadi unique key.
-- `role`: kandidat owner, admin, member, viewer; definisi izin tiap role belum final.
+- `role`: enum `owner`, `member`, `viewer` (ADR-012); validasi nilai dilakukan di service dan database.
 - `status`: status undangan/keanggotaan; nilai final perlu disepakati.
+- `invited_by_user_id`: nullable FK ke user pengundang bila diperlukan untuk audit undangan.
 - `joined_at`, `created_at`, `updated_at`.
 
 Satu user dapat memiliki banyak baris `household_members` untuk Household berbeda; satu Household dapat memiliki banyak anggota. Batas pembuatan/ownership Household mengikuti entitlement paket, bukan dengan membatasi relasi membership. Rekomendasi awal: Free maksimal satu Household yang dibuat/dimiliki; Premium dapat membuat lebih dari satu. Batas ini tidak otomatis menjadi batas jumlah Household yang dapat diikuti. Validasi entitlement dilakukan di backend.
+
+### Role dan batas permission (ADR-012)
+- `owner`: seluruh permission, termasuk menghapus inventaris, mengelola membership/role, pengaturan, penghapusan Household, dan transfer ownership.
+- `member`: read/create/update inventaris, transaksi Stock In/Out/Adjustment, pengelolaan Shopping List, dan baca riwayat transaksi; tidak boleh menghapus inventaris atau mengelola Household/membership.
+- `viewer`: read-only untuk inventaris, status stok, Shopping List, dan riwayat transaksi.
+- Role yang sama berlaku pada Free dan Premium. Hak fitur/kuota paket dikelola terpisah melalui entitlements.
+- Household cloud harus selalu memiliki minimal satu Owner. Owner harus mentransfer ownership sebelum keluar; hanya Owner dapat mengundang/menghapus anggota atau mengubah role.
+- Backend wajib memeriksa role pada setiap operasi. `stock_transactions.actor_user_id` mencatat user yang melakukan perubahan; riwayat transaksi tidak dihapus ketika membership dicabut.
 
 ## 6. Field inti (konseptual)
 
@@ -109,7 +118,7 @@ Satu user dapat memiliki banyak baris `household_members` untuk Household berbed
 - unit: unit pada saat transaksi.
 - occurred_at, created_at: timestamp.
 - note: nullable.
-- actor_user_id: nullable sampai mode guest/account diputuskan.
+- actor_user_id: nullable untuk transaksi Guest lokal; wajib untuk transaksi cloud terautentikasi dan merekam user pelaku.
 
 Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuantitas positif tanpa membedakan arah perubahan. Definisikan aturan tiap transaction type sebelum implementasi.
 
@@ -142,7 +151,7 @@ Setiap transaksi harus menyimpan delta yang jelas. Jangan menyimpan angka kuanti
 - stock_transactions(household_id, occurred_at DESC).
 - shopping_lists(household_id, status, updated_at DESC).
 - shopping_list_items(shopping_list_id, is_checked).
-- household_members(user_id) dan household_members(household_id, role).
+- household_members(user_id) dan household_members(household_id, role); tambahkan validasi agar satu Household memiliki minimal satu Owner.
 - sync_operations(operation_id UNIQUE) dan sync_operations(household_id, status).
 - subscriptions(user_id, status) dan entitlements(user_id, feature_key).
 

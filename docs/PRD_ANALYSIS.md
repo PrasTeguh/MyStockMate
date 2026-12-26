@@ -100,7 +100,7 @@ Harga hipotesis PRD: Rp9.900/bulan dan Rp99.000/tahun. Harga, batas Free, dan ri
 |---|---|---|---|
 | Q-001 | Apakah MVP secara resmi sama dengan subset Free Plan? | Menentukan prioritas Phase 1–3 | DISETUJUI: MVP adalah subset fitur Free Plan; Premium dan fitur lanjutan di luar MVP awal. |
 | Q-002 | Apakah pengguna harus login untuk memakai fitur lokal? | Mempengaruhi onboarding dan model data | DISETUJUI: Guest Mode tanpa login; data tersimpan lokal. Login hanya untuk layanan cloud. |
-| Q-003 | Bagaimana household lokal Guest menjadi household cloud setelah login dan bagaimana relasi akun-Household? | Mempengaruhi ownership, migrasi, dan otorisasi | DISETUJUI: ADR-010 menetapkan pilihan import Guest atau mulai cloud kosong; ADR-011 menetapkan relasi akun-Household many-to-many. Detail konflik import dan entitlement/role masih perlu dirancang. |
+| Q-003 | Bagaimana household lokal Guest menjadi household cloud setelah login dan bagaimana relasi akun-Household? | Mempengaruhi ownership, migrasi, dan otorisasi | DISETUJUI: ADR-010 menetapkan pilihan import Guest atau mulai cloud kosong; ADR-011 menetapkan relasi akun-Household many-to-many; ADR-012 menetapkan role Owner, Member, dan Viewer. Konflik import dan detail entitlement/batas keanggotaan masih perlu dirancang. |
 | Q-004 | Apakah stok kedaluwarsa dicatat per item atau batch? | Menentukan entity dan UI | MVP per item; batch sebagai perluasan, sesuai catatan PRD |
 | Q-005 | Apakah semua jenis transaksi boleh mengubah stok? | Menentukan aturan domain | Definisikan efek kuantitas tiap jenis transaksi dan validasi stok negatif |
 | Q-006 | Apa aturan konflik sinkronisasi? | Risiko kehilangan data | Transaksi append-only, operasi idempotent; kebijakan rekonsiliasi kuantitas harus disepakati |
@@ -140,9 +140,13 @@ Implikasi MVP: aplikasi harus dapat membuat dan menggunakan identitas instalasi/
 
 ## 11. Keputusan model Household yang disetujui
 
-Pada 2026-12-27, pemilik produk menyetujui model many-to-many untuk akun dan Household (ADR-011): satu akun dapat menjadi anggota beberapa Household, dan satu Household dapat memiliki beberapa anggota. Batas jumlah Household yang dapat dibuat/dimiliki dibedakan menurut paket; rekomendasi awal adalah Free maksimal satu Household dan Premium lebih dari satu. Batas pembuatan/ownership tidak otomatis membatasi jumlah Household yang dapat diikuti melalui undangan. Data inventaris dan aktivitas tetap terisolasi per Household, sedangkan akses ditentukan oleh membership dan role. Detail entitlement, batas keanggotaan, definisi role/permission, dan konflik import ke Household yang sudah berisi data masih perlu diputuskan sebelum implementasi terkait.
+Pada 2026-12-27, pemilik produk menyetujui model many-to-many untuk akun dan Household (ADR-011): satu akun dapat menjadi anggota beberapa Household, dan satu Household dapat memiliki beberapa anggota. Batas jumlah Household yang dapat dibuat/dimiliki dibedakan menurut paket; rekomendasi awal adalah Free maksimal satu Household dan Premium lebih dari satu. Batas pembuatan/ownership tidak otomatis membatasi jumlah Household yang dapat diikuti melalui undangan. Data inventaris dan aktivitas tetap terisolasi per Household. ADR-012 menetapkan tiga role: Owner (kendali penuh dan mengelola anggota/role), Member (mengelola data operasional tanpa menghapus inventaris atau mengelola anggota), dan Viewer (read-only). Role yang sama berlaku pada Free dan Premium; entitlement paket dikelola terpisah. Hanya Owner yang dapat mengundang/menghapus anggota dan mengubah role. Setiap Household cloud harus memiliki minimal satu Owner; ownership harus dialihkan sebelum Owner keluar. Backend wajib menegakkan permission, dan transaksi stok cloud mencatat aktor. Konflik import ke Household yang sudah berisi data, entitlement, serta batas keanggotaan masih perlu diputuskan sebelum implementasi terkait.
 
-## 12. Kriteria selesai TASK-001
+## 12. Keputusan role dan permission Household
+
+Pada 2026-12-27, pemilik produk menyetujui ADR-012: model akses Household dirampingkan menjadi tiga role — Owner, Member, dan Viewer — untuk Free maupun Premium. Owner memiliki kendali penuh termasuk pengelolaan anggota, role, pengaturan, dan penghapusan/transfer Household. Member dapat mengelola inventaris dan aktivitas stok serta Shopping List, tetapi tidak dapat menghapus inventaris atau mengelola anggota/pengaturan. Viewer hanya dapat membaca inventaris, status stok, Shopping List, dan riwayat transaksi. Tidak ada role Admin pada MVP. Permission harus diperiksa di backend; setiap Household cloud memiliki minimal satu Owner dan transaksi stok mencatat aktornya.
+
+## 13. Kriteria selesai TASK-001
 
 - [x] Kebutuhan produk dirangkum.
 - [x] Kandidat MVP diidentifikasi dan dibedakan dari scope final.

@@ -32,3 +32,10 @@
 - Batas pembuatan/ownership Household mengikuti paket; rekomendasi awal Free maksimal satu dan Premium lebih dari satu. Batas keanggotaan tidak otomatis mengikuti batas pembuatan.
 - Menambahkan ADR-011 dan memperbarui analisis PRD, arsitektur, database blueprint, task, dan progress.
 - Detail entitlement, batas keanggotaan, role/permission, dan konflik import tetap terbuka.
+
+## 2026-12-27 — Household roles decision
+- Pemilik produk menyetujui tiga role Household: Owner, Member, dan Viewer (ADR-012), menggantikan rancangan awal empat role.
+- Owner mengelola Household dan anggotanya; Member mengelola inventaris/aktivitas tanpa menghapus inventaris atau mengelola anggota; Viewer read-only.
+- Matriks role berlaku pada Free dan Premium; entitlement paket dipisahkan dari role.
+- Menetapkan prinsip minimal satu Owner, transfer ownership sebelum Owner keluar, backend-enforced authorization, dan pencatatan aktor transaksi stok.
+- Memperbarui keputusan, arsitektur, database blueprint, analisis PRD, task, dan progress.
