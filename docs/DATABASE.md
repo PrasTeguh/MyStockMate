@@ -1,6 +1,6 @@
 # Database Blueprint MyStockMate
 
-- Versi: 0.3 — model batch disetujui secara konseptual
+- Versi: 0.4 — model batch dan satuan kuantitas disetujui secara konseptual
 - Status: MODEL KONSEPTUAL DISETUJUI (ADR-014); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
 - Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-014, dan `docs/BUSINESS_RULES.md`.
 
@@ -74,7 +74,7 @@ Untuk Guest, relasi bisnis yang sama disimpan di IndexedDB dan di-scope dengan `
 
 ## 4. Desain tabel
 
-Field berikut bersifat konseptual. Tipe SQL, presisi decimal, dan nama index final ditetapkan setelah review.
+Field berikut bersifat konseptual. Keputusan presisi dan katalog satuan ditetapkan melalui ADR-015; tipe SQL dan nama index final tetap ditetapkan setelah review.
 
 ### `items`
 
@@ -84,7 +84,8 @@ Field berikut bersifat konseptual. Tipe SQL, presisi decimal, dan nama index fin
 - `name`: wajib.
 - `category_id`: nullable.
 - `storage_location_id`: nullable.
-- `base_unit_code`: satuan dasar item, wajib.
+- `base_unit_code`: satuan penyimpanan dasar terkecil item (`pcs`, `g`, `ml`, atau `mm`), wajib.
+- `display_unit_code`: satuan input/tampilan pilihan pengguna (misalnya `kg`, `L`, `cm`), wajib dan harus memiliki konversi katalog ke `base_unit_code` dalam dimensi yang sama.
 - `minimum_stock_base`: minimum stok dalam satuan dasar, default 0.
 - `purchase_price_minor`, `currency_code`: opsional.
 - `barcode`, `notes`: opsional.
@@ -98,7 +99,7 @@ Field berikut bersifat konseptual. Tipe SQL, presisi decimal, dan nama index fin
 - `item_id`: FK ke items.
 - `batch_code`: kode produsen/pemasok, nullable.
 - `expiry_date`: DATE nullable.
-- `quantity_base`: saldo batch dalam satuan dasar item; CHECK >= 0.
+- `quantity_base`: saldo batch sebagai integer dalam satuan dasar item; CHECK >= 0.
 - `created_at`, `updated_at`, `archived_at` bila lifecycle batch memerlukannya.
 
 Setiap item dapat memiliki banyak batch. ID internal batch selalu unik. `batch_code` bukan primary key dan tidak diasumsikan unik secara global. Tanggal kedaluwarsa disimpan per batch. Batch tanpa tanggal tetap valid.
@@ -124,9 +125,9 @@ Satu baris untuk setiap batch yang berubah:
 - `id`: UUID primary key.
 - `stock_transaction_id`: FK ke header transaksi.
 - `item_batch_id`: FK ke batch.
-- `quantity_before_base`: saldo batch sebelum mutasi.
-- `quantity_after_base`: saldo batch setelah mutasi.
-- `quantity_delta_base`: perubahan bertanda, harus sama dengan after - before.
+- `quantity_before_base`: saldo integer batch sebelum mutasi.
+- `quantity_after_base`: saldo integer batch setelah mutasi.
+- `quantity_delta_base`: perubahan integer bertanda, harus sama dengan after - before.
 - `created_at`.
 
 Aturan:
@@ -148,7 +149,7 @@ Nama `batch_entries` lebih tepat daripada `allocations`, karena tabel ini mencat
 ### Shopping list
 
 - `shopping_lists`: `id`, scope, `title`, `status`, timestamps.
-- `shopping_list_items`: `id`, `shopping_list_id`, `item_id` nullable, `item_name_snapshot`, `quantity`, `unit_code`, `is_checked`, timestamps.
+- `shopping_list_items`: `id`, `shopping_list_id`, `item_id` nullable, `item_name_snapshot`, `quantity_base` (integer), `unit_code` (kode unit katalog), `is_checked`, timestamps. Kuantitas dinormalisasi ke unit dasar bila baris terhubung ke item; untuk item bebas, simpan unit dan jumlah sesuai katalog yang sama.
 
 ### Sync dan migrasi Guest
 
@@ -171,7 +172,8 @@ Mengikuti ADR-011/012:
 
 - UUID client-generated untuk record offline.
 - Foreign key pada semua relasi cloud.
-- `item_batches.quantity_base >= 0`.
+- `item_batches.quantity_base` adalah integer dan >= 0.
+- Semua saldo, target Adjustment, delta, dan kuantitas transaksi yang memengaruhi stok dinyatakan sebagai integer dalam unit dasar.
 - `items.minimum_stock_base >= 0`.
 - Stock In/Out harus bernilai positif.
 - Adjustment menerima target saldo >= 0, termasuk nol.
@@ -227,9 +229,7 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 
 ## 11. Hal yang masih terbuka
 
-1. Presisi kuantitas (misalnya integer untuk pcs dan decimal terbatas untuk berat/volume).
-2. Katalog unit dan faktor konversi final.
-3. Zona waktu acuan untuk menentukan tanggal kedaluwarsa.
+1. Zona waktu acuan untuk menentukan tanggal kedaluwarsa.
 4. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
 5. Jenis transaksi tambahan: waste, return, purchase.
 6. Strategi kategori bawaan global vs per Household.
@@ -244,9 +244,10 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Guest scope dibedakan dari Household cloud.
 - [x] Stock In, Stock Out, Adjustment, FEFO, dan transaksi append-only dipetakan ke model data.
 - [x] Constraint stok non-negatif dan atomisitas dijelaskan.
-- [ ] Presisi, unit catalog, timezone, reversal edge cases, dan sync conflict ditetapkan.
+- [x] Presisi kuantitas dan katalog unit ditetapkan melalui ADR-015.
+- [ ] Timezone, reversal edge cases, dan sync conflict ditetapkan.
 - [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
 - [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
-- [ ] Detail schema fisik, presisi/unit/timezone, reversal edge cases, sync conflict, dan import mapping diselesaikan sebelum migration produksi.
+- [ ] Detail schema fisik, timezone, reversal edge cases, sync conflict, dan import mapping diselesaikan sebelum migration produksi.
 
 Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Blueprint schema fisik tetap merupakan proposal dan belum boleh diterjemahkan menjadi migration produksi sebelum keputusan teknis terbuka diselesaikan.

@@ -58,7 +58,18 @@ Dokumen ini menjadi sumber aturan domain untuk implementasi, validasi, dan pengu
 - Konversi khusus buatan pengguna tidak termasuk baseline MVP.
 - Nilai transaksi harus dinormalisasi ke satuan dasar sebelum mengubah saldo.
 
-## 6. Penghapusan dan pengarsipan item
+## 6. Presisi kuantitas dan katalog satuan
+
+Mengikuti ADR-015:
+- Kuantitas stok disimpan sebagai bilangan bulat (integer) dalam satuan dasar terkecil yang didukung.
+- Unit dasar penyimpanan: `pcs` untuk jumlah, `g` untuk massa, `ml` untuk volume, dan `mm` untuk panjang.
+- Unit input/tampilan lain hanya boleh digunakan jika tersedia pada katalog konversi sistem dan berada dalam dimensi yang sama.
+- Konversi yang disetujui: `kg` → `g` (×1000), `L` → `ml` (×1000), `m` → `mm` (×1000), dan `cm` → `mm` (×10), selain unit dasar itu sendiri.
+- Pengguna dapat memilih unit tampilan/input yang berbeda dari unit penyimpanan dasar.
+- Sistem menolak nilai yang tidak dapat dikonversi tepat menjadi integer unit dasar; sistem tidak boleh membulatkan otomatis.
+- Pecahan unit dasar terkecil tidak didukung pada MVP (misalnya 0,5 g atau 0,5 pcs).
+
+## 7. Penghapusan dan pengarsipan item
 
 - Item tanpa riwayat transaksi dapat dihapus.
 - Item yang memiliki riwayat transaksi tidak boleh dihapus permanen; item tersebut dapat diarsipkan.
@@ -66,7 +77,7 @@ Dokumen ini menjadi sumber aturan domain untuk implementasi, validasi, dan pengu
 - Item arsip dapat dipulihkan.
 - Pengarsipan tidak menghapus batch maupun ledger historis.
 
-## 7. Household dan otorisasi
+## 8. Household dan otorisasi
 
 Mengikuti ADR-011 dan ADR-012:
 - Role Household adalah Owner, Member, dan Viewer.
@@ -78,6 +89,6 @@ Mengikuti ADR-011 dan ADR-012:
 - Permission wajib diperiksa di backend; kontrol UI bukan batas keamanan.
 - Transaksi cloud mencatat aktor. Guest transaction boleh tidak memiliki user cloud.
 
-## 8. Status keputusan
+## 9. Status keputusan
 
-Aturan di atas telah disetujui sebagai baseline bisnis MVP. Detail implementasi seperti presisi decimal, katalog satuan final, format kode batch, zona waktu, dan desain migrasi schema tetap perlu ditetapkan pada TASK-003/TASK-301 sebelum implementasi produksi.
+Aturan di atas telah disetujui sebagai baseline bisnis MVP. Detail implementasi seperti format kode batch, zona waktu, dan desain migrasi schema tetap perlu ditetapkan pada TASK-003/TASK-301 sebelum implementasi produksi. Presisi kuantitas dan katalog satuan telah ditetapkan melalui ADR-015.

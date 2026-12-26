@@ -61,3 +61,11 @@
 - Menetapkan batch tanpa expiry setelah batch bertanggal pada FEFO otomatis dan status expired dihitung dinamis dari tanggal lokal.
 - Menambahkan `docs/ADR-014-DATABASE-BATCH-MODEL.md`; memperbarui database, arsitektur, keputusan, review, task, dan progress.
 - TASK-003 tetap IN_PROGRESS sampai detail schema fisik dan keputusan teknis terbuka diselesaikan.
+
+
+## 2026-12-27 — Quantity precision and unit catalog decision (ADR-015)
+- Product Owner menyetujui penyimpanan kuantitas stok sebagai integer dalam unit dasar terkecil: `pcs`, `g`, `ml`, dan `mm`.
+- Menetapkan katalog konversi sistem dalam dimensi yang sama: `kg` → `g` (×1000), `L` → `ml` (×1000), `m` → `mm` (×1000), dan `cm` → `mm` (×10).
+- Pengguna dapat memilih unit input/tampilan; nilai yang tidak dapat dikonversi tepat ditolak tanpa pembulatan otomatis.
+- Memperbarui database blueprint ke v0.4, aturan bisnis, review database, decisions, progress, dan task.
+- TASK-003 tetap IN_PROGRESS; timezone, reversal, konflik sync, dan import mapping masih terbuka.

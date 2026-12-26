@@ -24,7 +24,8 @@ Keputusan dicatat sebagai ACCEPTED, PROPOSED, atau OPEN. Perubahan keputusan har
 | OPEN-004 | RESOLVED | Expiry dicatat per batch pada MVP; Stock Out FEFO default dengan pilihan manual dan konfirmasi untuk batch kedaluwarsa. | ADR-013. |
 | OPEN-005 | PARTIALLY RESOLVED | Stock In menambah, Stock Out mengurangi, Adjustment menetapkan jumlah akhir fisik; stok negatif dilarang. Detail waste/return/purchase masih terbuka. | ADR-013. |
 | OPEN-006 | OPEN | Aturan konflik sinkronisasi multi-device. | Mencegah kehilangan atau penggandaan stok. |
-| OPEN-007 | OPEN | Unit, presisi decimal, dan konversi. | Mencegah perhitungan lintas unit yang salah. |
+| ADR-015 | ACCEPTED | Kuantitas stok disimpan sebagai integer pada unit dasar `pcs`, `g`, `ml`, atau `mm`; konversi terkurasi dalam dimensi yang sama; unit input/tampilan dapat berbeda; nilai yang tidak dapat dikonversi tepat ditolak tanpa pembulatan. | Disetujui pemilik produk pada 2026-12-27; detail di `docs/ADR-015-QUANTITY-AND-UNITS.md`. |
+| OPEN-007 | RESOLVED | Unit, presisi kuantitas, dan konversi. | Diselesaikan melalui ADR-015; unit dasar terkecil memakai integer dan konversi katalog terkurasi. |
 | OPEN-008 | OPEN | Hosting frontend produksi. | Menentukan routing dan konfigurasi deployment. |
 | OPEN-009 | OPEN | Harga dan limit Free final. | Diperlukan sebelum billing/paywall. |
 

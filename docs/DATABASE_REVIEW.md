@@ -2,7 +2,7 @@
 
 - Tanggal: 2026-12-27
 - Status: DB-REC-01 s.d. DB-REC-05 DISETUJUI melalui ADR-014
-- Blueprint terkait: `docs/DATABASE.md` v0.2
+- Blueprint terkait: `docs/DATABASE.md` v0.4
 
 ## Temuan utama
 
@@ -43,10 +43,17 @@ stock_transactions
 
 ## Keputusan teknis yang masih perlu dibahas
 
-1. Presisi kuantitas dan daftar satuan.
-2. Zona waktu penentuan tanggal expired.
+1. Zona waktu penentuan tanggal expired.
 3. Reversal jika stok batch asal sudah digunakan atau berubah.
 4. Kebijakan konflik dua perangkat yang melakukan Stock Out offline pada batch sama.
 5. Strategi import Guest ke Household cloud yang sudah memiliki data.
 
-Kelima rekomendasi di atas telah disetujui Product Owner pada 2026-12-27 dan dicatat sebagai ADR-014. Tidak ada migration SQL produksi yang dibuat pada tahap review ini.
+Kelima rekomendasi model batch telah disetujui melalui ADR-014. Presisi kuantitas dan katalog satuan disetujui melalui ADR-015. Tidak ada migration SQL produksi yang dibuat pada tahap review ini.
+
+
+## Keputusan presisi dan unit (ADR-015)
+
+- Kuantitas stok disimpan sebagai integer pada unit dasar: `pcs`, `g`, `ml`, atau `mm`.
+- Unit konversi MVP: `kg` (1000 g), `L` (1000 ml), `m` (1000 mm), dan `cm` (10 mm).
+- Konversi hanya dalam dimensi yang sama; pengguna boleh memilih unit input/tampilan.
+- Nilai yang tidak dapat dikonversi tepat ke integer unit dasar ditolak, tanpa pembulatan otomatis.

@@ -39,7 +39,7 @@ Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-26
 - Blocking: TASK-301, TASK-402, API dan sync.
 - Deliverable: `docs/DATABASE.md`.
 - Acceptance: entities, relations, PK, indexes, migration strategy disepakati.
-- Status: IN_PROGRESS — blueprint ditulis; ruang data lokal Guest serta pilihan import vs cloud kosong dicatat; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); model konseptual batch v0.3 disetujui melalui ADR-014 (DB-REC-01 s.d. DB-REC-05); schema fisik masih menunggu presisi/unit/timezone/reversal/sync conflict serta import mapping.
+- Status: IN_PROGRESS — blueprint ditulis; ruang data lokal Guest serta pilihan import vs cloud kosong dicatat; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); model konseptual batch v0.3 disetujui melalui ADR-014 (DB-REC-01 s.d. DB-REC-05); schema fisik masih menunggu timezone/reversal/sync conflict serta import mapping; presisi kuantitas dan katalog unit telah disetujui melalui ADR-015.
 
 ### TASK-004 — GitHub Repository Setup
 - Priority: P0
