@@ -31,7 +31,13 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 - Hosting frontend produksi belum dipilih.
 - Batas Free dan harga Premium masih hipotesis PRD.
 
-## Checkpoint terakhir\nCHECKPOINT — DATABASE-BATCH-REVIEW\n- Task: TASK-003 — Database Planning.\n- Status: IN_PROGRESS; proposal database v0.2 dibuat, belum disetujui Product Owner.\n- Perubahan: desain batch, batch transaction entries, FEFO, pemisahan Guest/local scope dan cloud Household, serta rekomendasi tidak menyimpan agregat quantity item sebagai sumber kebenaran kedua.\n- Next: minta persetujuan atas model batch dan keputusan teknis terbuka sebelum schema/migration produksi.\n
+## Checkpoint terakhir
+CHECKPOINT — DATABASE-BATCH-MODEL-APPROVED
+- Task: TASK-003 — Database Planning.
+- Status: IN_PROGRESS; model konseptual batch disetujui melalui ADR-014, schema fisik belum final.
+- Keputusan: DB-REC-01 s.d. DB-REC-05 disetujui Product Owner pada 2026-12-27.
+- Next: bahas presisi kuantitas/unit catalog, timezone, reversal edge cases, sync conflict, dan import mapping sebelum migration produksi.
+
 CHECKPOINT — PHASE-0-DOCUMENTATION
 - Task: dokumentasi fondasi Phase 0 disusun.
 - Files: docs/PRD_ANALYSIS.md, docs/DATABASE.md, docs/ARCHITECTURE.md, docs/ai-agent/*, README.md.
