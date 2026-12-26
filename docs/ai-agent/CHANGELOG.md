@@ -69,3 +69,11 @@
 - Pengguna dapat memilih unit input/tampilan; nilai yang tidak dapat dikonversi tepat ditolak tanpa pembulatan otomatis.
 - Memperbarui database blueprint ke v0.4, aturan bisnis, review database, decisions, progress, dan task.
 - TASK-003 tetap IN_PROGRESS; timezone, reversal, konflik sync, dan import mapping masih terbuka.
+
+
+## 2026-12-27 — Timezone and expiry policy decision (ADR-016)
+- Product Owner menyetujui Guest Mode menggunakan timezone lokal perangkat dan Cloud Mode menggunakan timezone yang ditetapkan pada Household.
+- Timezone Household disimpan sebagai identifier IANA (contoh `Asia/Jakarta`).
+- Batch dengan `expiry_date` hari ini tetap valid sampai akhir hari kalender lokal; status expired berlaku mulai hari berikutnya.
+- Memperbarui database blueprint, arsitektur, decisions, progress, dan task.
+- TASK-003 tetap IN_PROGRESS; reversal edge cases, konflik sync, import mapping, dan schema fisik masih terbuka.

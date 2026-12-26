@@ -1,8 +1,8 @@
 # Database Blueprint MyStockMate
 
-- Versi: 0.4 — model batch dan satuan kuantitas disetujui secara konseptual
+- Versi: 0.5 — model batch, satuan kuantitas, dan kebijakan timezone disetujui secara konseptual
 - Status: MODEL KONSEPTUAL DISETUJUI (ADR-014 dan ADR-015); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
-- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-015, dan `docs/BUSINESS_RULES.md`.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-016, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
 
@@ -195,7 +195,7 @@ Alokasi default Stock Out:
 6. Jika stok yang eligible tidak cukup, jangan otomatis mengambil batch expired. Pengguna harus memilih batch expired secara manual setelah peringatan/konfirmasi.
 7. Pengguna boleh mengubah alokasi ke batch non-expired lain; tampilkan pratinjau final sebelum simpan.
 
-Tanggal lokal untuk menentukan expired perlu memakai zona waktu yang berlaku pada workspace/pengguna; kebijakan zona waktu belum diputuskan. FEFO hanya menentukan urutan, bukan mengubah saldo tanpa transaksi.
+Kebijakan zona waktu mengikuti ADR-016: Guest memakai zona waktu lokal perangkat; Cloud memakai zona waktu yang ditetapkan pada Household. Zona waktu Cloud disimpan sebagai IANA timezone. Batch expired hanya jika tanggal lokal Household/perangkat sudah melewati `expiry_date`; batch dengan `expiry_date` hari ini tetap valid sampai akhir hari kalender tersebut dan mulai expired pada hari berikutnya. FEFO hanya menentukan urutan, bukan mengubah saldo tanpa transaksi.
 
 ## 8. Index awal
 
@@ -229,14 +229,14 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 
 ## 11. Hal yang masih terbuka
 
-1. Zona waktu acuan untuk menentukan tanggal kedaluwarsa.
-2. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
-3. Jenis transaksi tambahan: waste, return, purchase.
-4. Strategi kategori bawaan global vs per Household.
-5. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
-6. Detail import mapping Guest ke Household yang sudah memiliki data.
-7. Retensi transaksi, outbox, dan audit.
-8. Apakah/ kapan agregat saldo item perlu cache untuk performa.
+1. Aturan rinci reversal bila stok hasil transaksi asal sudah dikonsumsi atau batch telah berubah.
+2. Jenis transaksi tambahan: waste, return, purchase.
+3. Strategi kategori bawaan global vs per Household.
+4. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
+5. Detail import mapping Guest ke Household yang sudah memiliki data.
+6. Retensi transaksi, outbox, dan audit.
+7. Apakah/ kapan agregat saldo item perlu cache untuk performa.
+
 
 ## 12. Kriteria penerimaan TASK-003
 
@@ -245,7 +245,8 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Stock In, Stock Out, Adjustment, FEFO, dan transaksi append-only dipetakan ke model data.
 - [x] Constraint stok non-negatif dan atomisitas dijelaskan.
 - [x] Presisi kuantitas dan katalog unit ditetapkan melalui ADR-015.
-- [ ] Timezone, reversal edge cases, dan sync conflict ditetapkan.
+- [x] Kebijakan timezone dan tanggal kedaluwarsa ditetapkan melalui ADR-016.
+- [ ] Reversal edge cases dan sync conflict ditetapkan.
 - [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
 - [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
 - [ ] Detail schema fisik, timezone, reversal edge cases, sync conflict, dan import mapping diselesaikan sebelum migration produksi.

@@ -25,7 +25,9 @@ Keputusan dicatat sebagai ACCEPTED, PROPOSED, atau OPEN. Perubahan keputusan har
 | OPEN-005 | PARTIALLY RESOLVED | Stock In menambah, Stock Out mengurangi, Adjustment menetapkan jumlah akhir fisik; stok negatif dilarang. Detail waste/return/purchase masih terbuka. | ADR-013. |
 | OPEN-006 | OPEN | Aturan konflik sinkronisasi multi-device. | Mencegah kehilangan atau penggandaan stok. |
 | ADR-015 | ACCEPTED | Kuantitas stok disimpan sebagai integer pada unit dasar `pcs`, `g`, `ml`, atau `mm`; konversi terkurasi dalam dimensi yang sama; unit input/tampilan dapat berbeda; nilai yang tidak dapat dikonversi tepat ditolak tanpa pembulatan. | Disetujui pemilik produk pada 2026-12-27; detail di `docs/ADR-015-QUANTITY-AND-UNITS.md`. |
+| ADR-016 | ACCEPTED | Guest memakai timezone lokal perangkat; Cloud memakai timezone IANA yang ditetapkan pada Household. Tanggal expiry hari ini tetap valid sampai akhir hari lokal dan expired mulai hari berikutnya. | Disetujui pemilik produk pada 2026-12-27; detail di `docs/ADR-016-TIMEZONE-AND-EXPIRY.md`. |
 | OPEN-007 | RESOLVED | Unit, presisi kuantitas, dan konversi. | Diselesaikan melalui ADR-015; unit dasar terkecil memakai integer dan konversi katalog terkurasi. |
+| OPEN-010 | RESOLVED | Zona waktu acuan dan batas hari kedaluwarsa. | Diselesaikan melalui ADR-016; Guest memakai timezone perangkat, Cloud memakai timezone Household (IANA), dan expiry date inklusif sampai akhir hari lokal. |
 | OPEN-008 | OPEN | Hosting frontend produksi. | Menentukan routing dan konfigurasi deployment. |
 | OPEN-009 | OPEN | Harga dan limit Free final. | Diperlukan sebelum billing/paywall. |
 

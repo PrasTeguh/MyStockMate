@@ -130,7 +130,7 @@ Backend harus:
 - Transaksi posted bersifat append-only; koreksi memakai reversal/koreksi baru.
 - Di IndexedDB, mutasi batch, header, entries, dan outbox harus berada dalam satu readwrite transaction. Di D1, mutasi dan ledger harus atomik.
 - Untuk MVP, agregat stok item dihitung dari batch; tidak ada `items.quantity` agregat yang dapat diedit (ADR-014).
-- Batch tanpa expiry ditempatkan setelah batch bertanggal pada FEFO otomatis. Status expired dihitung dari expiry date terhadap tanggal lokal yang berlaku; timezone acuan masih terbuka (ADR-014).
+- Batch tanpa expiry ditempatkan setelah batch bertanggal pada FEFO otomatis. Status expired dihitung dinamis menurut ADR-016: Guest memakai timezone lokal perangkat; Cloud memakai timezone IANA yang ditetapkan pada Household. Batch dengan `expiry_date` hari ini tetap valid sepanjang hari kalender lokal tersebut dan expired mulai hari berikutnya.
 - Guest menggunakan `local_space_id`; data Cloud menggunakan `household_id` (ADR-014).
 - Domain service menangani validasi FEFO, stok tersedia, konversi unit, dan permission.
 
