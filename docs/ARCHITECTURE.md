@@ -99,8 +99,15 @@ Backend harus:
 - Saat login pertama kali di perangkat yang memiliki data Guest, tampilkan pilihan eksplisit: (1) pindahkan/impor data lokal ke household cloud atau (2) mulai dengan data cloud kosong.
 - Jangan melakukan merge otomatis.
 - Pilihan data cloud kosong tidak mengunggah data Guest; data lokal tetap ada di perangkat.
-- Pilihan migrasi menjalankan validasi dan impor idempotent. Data lokal tidak boleh dihapus sebelum server mengakui impor lengkap, verifikasi jumlah/relasi data berhasil, dan pengguna mengonfirmasi hasilnya.
-- Sediakan penanganan kegagalan/rollback dan jelaskan jika household cloud tujuan sudah berisi data; kebijakan duplikasi/konflik perlu disepakati sebelum implementasi.
+- Pilihan migrasi mengikuti ADR-019: impor seluruh Guest Workspace pada local_space_id terpilih, termasuk data archived, batch, ledger, dan Shopping List; Cloud cache tidak ikut.
+- Import boleh menuju Household yang sudah berisi data. Data Guest ditambahkan sebagai record terpisah; tidak ada merge otomatis berdasarkan nama/barcode dan data Household lama tidak diubah.
+- Buat ID Cloud baru untuk seluruh record dan mapping source-to-target untuk menjaga relasi. Satu import_id mengikat snapshot immutable, tujuan, dan mapping; retry/resume memakai identitas dan snapshot yang sama.
+- Validasi seluruh snapshot sebelum aktivasi. Import bersifat all-or-nothing: proses internal boleh bertahap, tetapi record staging tidak boleh terlihat pada query Household sampai verifikasi seluruh record/relasi/saldo batch/ledger selesai dan status diaktifkan pada satu logical commit point.
+- Tampilkan ringkasan Household tujuan dan jumlah data, peringatan tanpa merge otomatis, serta informasi Guest akan read-only sebelum pengguna memulai.
+- Guest Workspace dikunci read-only selama import aktif. Status lock harus durable dan dipulihkan saat aplikasi dibuka kembali. Guest dibuka kembali setelah kegagalan/pembatalan aman.
+- Semua kegagalan menampilkan alasan, record terkait bila diketahui, dan tindakan perbaikan. Kesalahan validasi tidak auto-retry; perbaikan sumber memerlukan snapshot dan import_id baru. Gangguan teknis sementara dapat retry/resume dengan import_id yang sama setelah memeriksa status server.
+- Pembatalan memakai permintaan durable cancel_requested; hentikan pekerjaan baru, amankan pekerjaan aktif, bersihkan staging khusus import_id, verifikasi cleanup, lalu tandai cancelled. Recovery harus melanjutkan cleanup jika worker/app terhenti.
+- Guest source tidak dihapus sampai import lengkap, terverifikasi, dan pengguna mengonfirmasi secara eksplisit. Detail schema/API/staging fisik tetap pekerjaan TASK-003, bukan keputusan schema final.
 - Pengguna harus diberi tahu dengan jelas konsekuensi kedua pilihan.
 
 ### Model akun dan Household (ADR-011)
@@ -187,7 +194,7 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 
 ## 10. Keputusan yang masih terbuka
 
-- Model household cloud, klaim/impor data Guest, dan pemetaan local_space ke akun/household.
+- Detail implementasi fisik import Guest-to-Cloud (schema import/mapping, staging/visibility, kontrak API, cleanup recovery, dan batas chunk); kebijakan produk ditetapkan ADR-019.
 - Model household lokal vs household cloud.
 - Kontrak API dan strategi autentikasi.
 - Detail token/version, kontrak API, retensi outbox/idempotency, dan UX resolusi konflik (kebijakan produk telah ditetapkan ADR-018).
@@ -203,6 +210,7 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - [x] Kebijakan Guest Mode dan kebutuhan login untuk layanan cloud disetujui.
 - [x] Model relasi Household many-to-many dan pembedaan batas pembuatan vs keanggotaan disetujui (ADR-011).
 - [x] Model role dasar Household dan batas permission disetujui (ADR-012).
-- [ ] Detail entitlement/batas keanggotaan dan konflik impor ke Household yang sudah berisi data ditetapkan.
+- [x] Kebijakan import ke Household berisi data, tanpa merge otomatis, dan aturan pemulihan/cancel ditetapkan melalui ADR-019.
+- [ ] Detail entitlement/batas keanggotaan ditetapkan.
 
-Status TASK-002: model relasi Household disetujui; detail teknis dan aturan domain lain masih perlu diselesaikan.
+Status TASK-002: model relasi Household dan kebijakan Guest-to-Cloud Import disetujui (ADR-011/019); detail entitlement, kontrak API, dan implementasi teknis masih perlu diselesaikan.

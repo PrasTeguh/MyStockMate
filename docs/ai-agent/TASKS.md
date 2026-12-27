@@ -1,6 +1,6 @@
 # Daftar Task MyStockMate
 
-Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-26.
+Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-27.
 
 ## Format task
 - **ID / Nama**
@@ -30,7 +30,7 @@ Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-26
 - Blocking: frontend/backend implementation dan sync design.
 - Deliverable: `docs/ARCHITECTURE.md`.
 - Acceptance: frontend, backend, offline strategy, data flow, Cloudflare integration dijelaskan dan disetujui.
-- Status: IN_PROGRESS — proposal ditulis; Guest Mode (ADR-009) dan pilihan import Guest atau mulai dengan cloud kosong (ADR-010) disetujui; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); detail entitlement/batas keanggotaan dan konflik import masih terbuka; aturan bisnis inti stok/batch ditetapkan melalui ADR-013.
+- Status: IN_PROGRESS — proposal ditulis; Guest Mode (ADR-009) dan pilihan import Guest atau mulai dengan cloud kosong (ADR-010) disetujui; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); detail entitlement/batas keanggotaan masih terbuka; kebijakan Guest-to-Cloud Import disetujui melalui ADR-019; aturan bisnis inti stok/batch ditetapkan melalui ADR-013.
 
 ### TASK-003 — Database Planning
 - Priority: P0
@@ -39,7 +39,7 @@ Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-26
 - Blocking: TASK-301, TASK-402, API dan sync.
 - Deliverable: `docs/DATABASE.md`.
 - Acceptance: entities, relations, PK, indexes, migration strategy disepakati.
-- Status: IN_PROGRESS — blueprint ditulis; ruang data lokal Guest serta pilihan import vs cloud kosong dicatat; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); model konseptual batch v0.3 disetujui melalui ADR-014 (DB-REC-01 s.d. DB-REC-05); schema fisik masih menunggu import mapping dan detail teknis; presisi kuantitas/unit disetujui melalui ADR-015, kebijakan timezone/expiry melalui ADR-016, reversal/koreksi melalui ADR-017, serta konflik sinkronisasi melalui ADR-018.
+- Status: IN_PROGRESS — blueprint ditulis; ruang data lokal Guest serta pilihan import vs cloud kosong dicatat; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); model konseptual batch v0.3 disetujui melalui ADR-014 (DB-REC-01 s.d. DB-REC-05); schema fisik masih menunggu detail teknis import/staging/API; kebijakan Guest-to-Cloud Import disetujui melalui ADR-019; presisi kuantitas/unit disetujui melalui ADR-015, kebijakan timezone/expiry melalui ADR-016, reversal/koreksi melalui ADR-017, serta konflik sinkronisasi melalui ADR-018.
 
 ### TASK-004 — GitHub Repository Setup
 - Priority: P0

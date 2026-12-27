@@ -154,9 +154,14 @@ Nama `batch_entries` lebih tepat daripada `allocations`, karena tabel ini mencat
 ### Sync dan migrasi Guest
 
 - `sync_operations`: operation ID, scope/household, operation type, payload/version reference, status, timestamps, server acknowledgement.
-- Import Guest menggunakan `import_id`/operation ID dan tabel mapping sumber-ke-tujuan untuk menjamin retry tidak membuat duplikasi.
-- Record lokal tidak dihapus sampai import lengkap, diverifikasi, dan pengguna mengonfirmasi hasil.
-- Detail tabel import/mapping ditetapkan sebelum TASK-402.
+- Import Guest mengikuti ADR-019: seluruh record dalam local_space_id terpilih, termasuk archived dan ledger; Cloud cache tidak ikut.
+- Gunakan import_id untuk satu snapshot immutable, ID Cloud baru, dan mapping source-ID → target-ID untuk seluruh relasi.
+- Import ke Household yang sudah berisi data diperbolehkan; tidak ada merge otomatis berdasarkan nama/barcode dan record Household yang ada tidak boleh berubah.
+- Validasi seluruh snapshot sebelum aktivasi. Pemrosesan boleh chunked, tetapi hasil tetap staged/tidak terlihat sampai verifikasi lengkap dan satu logical activation point.
+- Retry/resume menggunakan import_id, snapshot, dan mapping yang sama. Snapshot baru setelah perubahan Guest memerlukan import_id baru.
+- Guest dikunci read-only selama import aktif; source tidak dihapus sampai import terverifikasi dan pengguna mengonfirmasi.
+- Pembatalan memakai status durable cancel_requested; hentikan pekerjaan baru, amankan operasi aktif, bersihkan hanya staging milik import_id, verifikasi cleanup, lalu tandai cancelled.
+- Detail tabel import/mapping, staging visibility, cleanup recovery, dan kontrak API harus ditetapkan sebelum TASK-402.
 
 ## 5. Relasi Household dan role
 
@@ -248,7 +253,8 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 
 ## 13. Hal yang masih terbuka
 
-1. Model import Guest-to-cloud dan entitlement.
+1. Detail implementasi fisik import Guest-to-Cloud: tabel import/mapping, staging/visibility, kontrak API, cleanup recovery, dan batas ukuran/chunk (kebijakan produk ditetapkan ADR-019).
+2. Entitlement dan batas Household.
 2. Jenis transaksi tambahan: waste, return, purchase.
 3. Strategi kategori bawaan global vs per Household.
 4. Retensi transaksi, outbox, audit, dan record idempotency.
@@ -265,8 +271,22 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Kebijakan timezone dan tanggal kedaluwarsa ditetapkan melalui ADR-016.
 - [x] Reversal edge cases ditetapkan melalui ADR-017; kebijakan konflik sync ditetapkan melalui ADR-018.
 - [x] Sync conflict ditetapkan melalui ADR-018.
-- [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
+- [x] Kebijakan produk import Guest-to-Cloud disetujui melalui ADR-019; detail schema fisik, API, staging, dan recovery masih perlu dirancang.
+- [ ] Entitlement dan batas Household diselesaikan.
 - [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
-- [ ] Detail schema fisik, sync conflict, dan import mapping diselesaikan sebelum migration produksi.
+- [ ] Detail schema fisik, kontrak API, staging import, token/version, dan recovery diselesaikan sebelum migration produksi.
 
 Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Blueprint schema fisik tetap merupakan proposal dan belum boleh diterjemahkan menjadi migration produksi sebelum keputusan teknis terbuka diselesaikan.
+
+
+## 14. Guest-to-Cloud Import (ADR-019)
+
+- Import scope is exactly one Guest local_space_id; include active/archived data and all related stock ledger and shopping-list records. Exclude Cloud cache records.
+- Create new Cloud IDs and persist a complete mapping for every source identity and foreign-key relation.
+- A unique import_id identifies one immutable snapshot and destination Household. Same-import retries reuse the same ID mapping and cannot duplicate records; a changed snapshot requires a new ID.
+- Existing Household records remain untouched. Similar item names/barcodes are not merged.
+- Validate all entities and relationships before finalization. Invalid data blocks the whole import; no partial subset is accepted.
+- Use staging/import ownership metadata so normal Household queries cannot see staged records. Chunked writes are allowed, but activation must happen at one logical commit point after counts, relations, batch balances, ledger, archive flags, and shopping-list links are verified.
+- Persist cancellation requests, stop new chunks, reach safe atomic boundaries for in-flight work, clean only records belonging to the import, verify cleanup, and only then mark cancellation complete.
+- Lock Guest mutations during an active import; restore write access after safe failure/cancellation. Keep Guest source data until successful verification and explicit user confirmation.
+- These are conceptual constraints, not an approved physical schema or SQL migration. See docs/ADR-019-GUEST-TO-CLOUD-IMPORT.md.
