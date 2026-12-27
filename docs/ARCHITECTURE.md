@@ -214,3 +214,19 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - [ ] Detail entitlement/batas keanggotaan ditetapkan.
 
 Status TASK-002: model relasi Household dan kebijakan Guest-to-Cloud Import disetujui (ADR-011/019); detail entitlement, kontrak API, dan implementasi teknis masih perlu diselesaikan.
+
+
+## 12. Guest-to-Cloud Import — technical flow
+
+Kebijakan produk mengikuti ADR-019. Rancangan teknis awal berada di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`.
+
+- PWA mengunci mutasi Guest melalui metadata durable di IndexedDB; setiap write service memeriksa lock di transaksi yang sama. Guest tetap dapat dibaca.
+- Workers API mengautentikasi aktor, memeriksa membership/role Household, membuat `import_id`, dan menerima chunk idempotent.
+- D1 menyimpan import header, chunk receipts, ID mapping, staging payload, validation errors, dan rows hasil materialisasi.
+- Cloudflare Workflows direkomendasikan untuk orkestrasi durable materialisasi, verifikasi, retry, dan cleanup. Browser closure tidak menghentikan proses server-side setelah upload lengkap.
+- Import rows diberi `origin_import_id`; canonical views/repository read paths hanya menampilkan rows normal atau rows dari import berstatus `completed`. Satu transisi status menjadi `completed` adalah activation point.
+- D1 `batch()` memberi atomisitas per batch call; karena import dapat terdiri dari banyak chunk, visibility gate dibutuhkan untuk all-or-nothing lintas seluruh proses.
+- Cancellation dicatat durable, menghentikan chunk baru, lalu Workflow membersihkan hanya rows yang dimiliki import tersebut. Guest dibuka kembali setelah cleanup terverifikasi.
+- Tidak menambah Queues atau Durable Objects untuk tahap awal; evaluasi ulang hanya jika load test membuktikan kebutuhan.
+
+Rancangan ini belum menjadi implementasi produksi. Detail role import, image binary, retention, actor provenance, schema SQL, dan kontrak API masih harus ditutup sebelum migration.

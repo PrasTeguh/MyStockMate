@@ -1,8 +1,8 @@
 # Database Blueprint MyStockMate
 
-- Versi: 0.5 — model batch, satuan kuantitas, dan kebijakan timezone disetujui secara konseptual
+- Versi: 0.6 — rancangan teknis Guest-to-Cloud Import ditambahkan; schema fisik produksi belum final
 - Status: MODEL KONSEPTUAL DISETUJUI (ADR-014 dan ADR-015); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
-- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-018, dan `docs/BUSINESS_RULES.md`.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-019, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
 
@@ -253,13 +253,13 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 
 ## 13. Hal yang masih terbuka
 
-1. Detail implementasi fisik import Guest-to-Cloud: tabel import/mapping, staging/visibility, kontrak API, cleanup recovery, dan batas ukuran/chunk (kebijakan produk ditetapkan ADR-019).
+1. Penyelesaian schema fisik dan API Guest-to-Cloud Import berdasarkan `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md` (kebijakan produk ditetapkan ADR-019).
 2. Entitlement dan batas Household.
-2. Jenis transaksi tambahan: waste, return, purchase.
-3. Strategi kategori bawaan global vs per Household.
-4. Retensi transaksi, outbox, audit, dan record idempotency.
-5. Apakah/kapan agregat saldo item perlu cache untuk performa.
-6. Detail schema fisik, token/version, kontrak API, dan relasi operasi konflik dengan transaksi pengganti.
+3. Jenis transaksi tambahan: waste, return, purchase.
+4. Strategi kategori bawaan global vs per Household.
+5. Retensi transaksi, outbox, audit, dan record idempotency.
+6. Apakah/kapan agregat saldo item perlu cache untuk performa.
+7. Detail schema fisik umum, token/version, kontrak API, dan relasi operasi konflik dengan transaksi pengganti.
 
 ## 13. Kriteria penerimaan TASK-003
 
@@ -271,10 +271,11 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Kebijakan timezone dan tanggal kedaluwarsa ditetapkan melalui ADR-016.
 - [x] Reversal edge cases ditetapkan melalui ADR-017; kebijakan konflik sync ditetapkan melalui ADR-018.
 - [x] Sync conflict ditetapkan melalui ADR-018.
-- [x] Kebijakan produk import Guest-to-Cloud disetujui melalui ADR-019; detail schema fisik, API, staging, dan recovery masih perlu dirancang.
+- [x] Kebijakan produk import Guest-to-Cloud disetujui melalui ADR-019.
+- [x] Rancangan teknis awal tabel import, chunking, ID mapping, staging visibility, API, dan recovery tersedia di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`.
 - [ ] Entitlement dan batas Household diselesaikan.
 - [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
-- [ ] Detail schema fisik, kontrak API, staging import, token/version, dan recovery diselesaikan sebelum migration produksi.
+- [ ] Review dan finalisasi schema fisik, kontrak API, staging import, token/version, retention, dan recovery sebelum migration produksi.
 
 Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Blueprint schema fisik tetap merupakan proposal dan belum boleh diterjemahkan menjadi migration produksi sebelum keputusan teknis terbuka diselesaikan.
 
@@ -289,4 +290,6 @@ Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Bluep
 - Use staging/import ownership metadata so normal Household queries cannot see staged records. Chunked writes are allowed, but activation must happen at one logical commit point after counts, relations, batch balances, ledger, archive flags, and shopping-list links are verified.
 - Persist cancellation requests, stop new chunks, reach safe atomic boundaries for in-flight work, clean only records belonging to the import, verify cleanup, and only then mark cancellation complete.
 - Lock Guest mutations during an active import; restore write access after safe failure/cancellation. Keep Guest source data until successful verification and explicit user confirmation.
-- These are conceptual constraints, not an approved physical schema or SQL migration. See docs/ADR-019-GUEST-TO-CLOUD-IMPORT.md.
+- Rancangan teknis awal tabel import, staging, visibility gate, API, dan recovery ada di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`; ini belum merupakan schema SQL/migration produksi.
+- Imported business rows akan memiliki `origin_import_id`; normal reads wajib melalui view/repository yang hanya menampilkan rows import berstatus `completed`.
+- Retention, authorization role, image binary transfer, dan actor-origin detail masih perlu finalisasi.

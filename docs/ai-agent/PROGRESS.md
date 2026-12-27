@@ -79,3 +79,13 @@ CHECKPOINT — GUEST-TO-CLOUD-IMPORT-POLICY-APPROVED
 - Status: kebijakan produk import Guest-to-Cloud disetujui melalui ADR-019; Phase 0 belum selesai.
 - Keputusan: import seluruh Guest Workspace pada local_space_id; import ke Household berisi data sebagai tambahan tanpa merge otomatis; ID Cloud baru dan source-to-target mapping; all-or-nothing validation/visibility; Guest read-only selama import; alasan kegagalan wajib ditampilkan; retry teknis memakai import_id yang sama; pembatalan terkontrol dan cleanup terverifikasi; Guest source hanya boleh dihapus setelah verifikasi dan konfirmasi eksplisit.
 - Next: rancang schema fisik import/mapping/staging, visibility/activation, API, recovery/cleanup, entitlement, lalu review arsitektur dan database.
+
+
+CHECKPOINT — GUEST-TO-CLOUD-IMPORT-TECHNICAL-DESIGN
+- Date: 2026-12-27.
+- Tasks: TASK-002 and TASK-003.
+- Status: rancangan teknis awal selesai ditulis; TASK-002/TASK-003 tetap IN_PROGRESS; tidak ada migration atau source-code implementation.
+- Design: D1 import header, chunk receipts, source-to-target ID map, staging records, validation report; imported rows diberi origin_import_id dan hanya terlihat setelah status import completed; Cloudflare Workflows mengoordinasikan materialisasi/verifikasi/cleanup; Guest writes dikunci durable di IndexedDB.
+- Platform basis: D1 batch atomic per call; import besar diproses dalam chunk; Workflows dipilih untuk durable multi-step processing dan retry.
+- Open: role authorization untuk import, image binary scope, retention, entitlement/size limit, actor provenance, final SQL/API schema dan automated tests.
+- Next: review open design decisions, then prepare physical schema and API contract; no production migration until schema review passes.

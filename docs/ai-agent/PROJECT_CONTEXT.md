@@ -36,6 +36,6 @@ Offline First, Mobile First, Fast/Lightweight, Privacy Focused, modular, maintai
 - Phase aktif: 0 — Project Foundation.
 - TASK-001: selesai (analisis terdokumentasi).
 - TASK-002: proposal disusun, menunggu persetujuan keputusan terbuka.
-- TASK-003: model konseptual batch, presisi/unit, timezone/expiry, reversal, dan kebijakan konflik sync disetujui melalui ADR-014 s.d. ADR-018; import mapping dan schema fisik masih terbuka.
+- TASK-003: model konseptual batch, presisi/unit, timezone/expiry, reversal, dan kebijakan konflik sync disetujui melalui ADR-014 s.d. ADR-018; policy import Guest-to-Cloud disetujui melalui ADR-019; rancangan teknis awal tersedia di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`, sedangkan schema fisik final, API, dan migration masih terbuka.
 - TASK-004: struktur dan dokumentasi dasar ditinjau; strategi branch didokumentasikan.
 - TASK-005: dokumentasi agent dibuat.

@@ -97,3 +97,13 @@
 - Operasi yang ditolak dipertahankan sebagai catatan konflik dan diselesaikan melalui transaksi baru.
 - Menambahkan `docs/ADR-018-SYNC-CONFLICT-POLICY.md`; memperbarui database blueprint, aturan bisnis, arsitektur, decisions, progress, dan tasks.
 - TASK-003 tetap IN_PROGRESS karena import mapping dan detail schema fisik/teknis masih terbuka.
+
+
+## 2026-12-27 — Guest-to-Cloud import technical design
+- Menambahkan `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md` sebagai rancangan teknis awal turunan ADR-019.
+- Mengusulkan tabel import header, chunk receipt, ID mapping, staging records, dan validation errors.
+- Menetapkan visibility gate berbasis `origin_import_id` dan status import `completed` agar chunked import tetap all-or-nothing bagi pembaca Household.
+- Merekomendasikan Cloudflare Workflows untuk orkestrasi durable materialisasi, verifikasi, retry, dan cleanup; D1 batch dipakai untuk atomisitas per chunk.
+- Menambahkan rancangan API, urutan materialisasi, Guest IndexedDB lock, failure reporting, retry, cancellation, dan recovery.
+- Memperbarui database blueprint, arsitektur, task, progress, dan konteks agent.
+- Belum membuat migration SQL atau mengubah source code aplikasi; TASK-002/TASK-003 tetap IN_PROGRESS.
