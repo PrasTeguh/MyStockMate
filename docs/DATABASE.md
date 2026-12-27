@@ -261,7 +261,7 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 6. Apakah/kapan agregat saldo item perlu cache untuk performa.
 7. Detail schema fisik umum, token/version, kontrak API, dan relasi operasi konflik dengan transaksi pengganti.
 
-## 13. Kriteria penerimaan TASK-003
+## 14. Kriteria penerimaan TASK-003
 
 - [x] Entitas batch dan relasi transaksi batch ditambahkan secara konseptual.
 - [x] Guest scope dibedakan dari Household cloud.
@@ -280,7 +280,7 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Blueprint schema fisik tetap merupakan proposal dan belum boleh diterjemahkan menjadi migration produksi sebelum keputusan teknis terbuka diselesaikan.
 
 
-## 14. Guest-to-Cloud Import (ADR-019)
+## 15. Guest-to-Cloud Import (ADR-019)
 
 - Import scope is exactly one Guest local_space_id; include active/archived data and all related stock ledger and shopping-list records. Exclude Cloud cache records.
 - Create new Cloud IDs and persist a complete mapping for every source identity and foreign-key relation.
