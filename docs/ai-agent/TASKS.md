@@ -1,71 +1,42 @@
 # Daftar Task MyStockMate
 
-Status: DONE / IN_PROGRESS / BLOCKED / TODO. Tanggal status terakhir: 2026-12-27.
-
-## Format task
-- **ID / Nama**
-- Tujuan dan ruang lingkup
-- Priority: P0 / P1 / P2
-- Dependencies
-- Can run in parallel
-- Blocking
-- Acceptance criteria
-- Status dan checkpoint
+Status: DONE / IN_PROGRESS / BLOCKED / TODO. Last reviewed: 2026-12-27.
 
 ## Phase 0 — Project Foundation
 
 ### TASK-001 — PRD Analysis
-- Priority: P0
-- Dependencies: none
-- Can run in parallel: tidak untuk task arsitektur final; analisis menjadi inputnya.
-- Blocking: TASK-002, TASK-003, Phase 1 scope.
-- Deliverable: `docs/PRD_ANALYSIS.md`.
-- Acceptance: MVP candidate, Free/Premium, technical constraints, unclear requirements, risks tercatat.
-- Status: DONE. Scope MVP disetujui sebagai subset Free Plan (ADR-008).
+- Priority: P0; deliverable: PRD_ANALYSIS.md.
+- Status: DONE as an analysis artifact based on PRD v3.0 content previously reviewed.
+- Gate: canonical PRD v3.0 is absent from inspected main tree; restore and revalidate links/coverage before Phase 1 scope is locked.
 
 ### TASK-002 — Technical Architecture
-- Priority: P0
-- Dependencies: TASK-001.
-- Can run in parallel: sebagian dengan TASK-003.
-- Blocking: frontend/backend implementation dan sync design.
-- Deliverable: `docs/ARCHITECTURE.md`.
-- Acceptance: frontend, backend, offline strategy, data flow, Cloudflare integration dijelaskan dan disetujui.
-- Status: IN_PROGRESS — proposal ditulis; Guest Mode (ADR-009) dan pilihan import Guest atau mulai dengan cloud kosong (ADR-010) disetujui; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); detail entitlement/batas keanggotaan masih terbuka; kebijakan Guest-to-Cloud Import disetujui melalui ADR-019 dan rancangan teknis awal tersedia di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`; aturan bisnis inti stok/batch ditetapkan melalui ADR-013.
+- Priority: P0; dependency: TASK-001.
+- Deliverables: docs/ARCHITECTURE.md and docs/PHASE-0-TECHNICAL-BASELINE.md.
+- Status: DONE — frontend/backend boundaries, offline data flow, Workers/D1 API boundary, durable import workflow and authorization responsibilities documented.
+- Deferred gates: authentication provider, production hosting/provisioning, current Cloudflare limits/pricing, import initiator role and product entitlements.
 
 ### TASK-003 — Database Planning
-- Priority: P0
-- Dependencies: TASK-001; perlu sinkron dengan TASK-002.
-- Can run in parallel: sebagian dengan TASK-002.
-- Blocking: TASK-301, TASK-402, API dan sync.
-- Deliverable: `docs/DATABASE.md`.
-- Acceptance: entities, relations, PK, indexes, migration strategy disepakati.
-- Status: IN_PROGRESS — blueprint ditulis; ruang data lokal Guest serta pilihan import vs cloud kosong dicatat; relasi akun-Household many-to-many telah disetujui (ADR-011); model role dasar telah disetujui melalui ADR-012 (Owner, Member, Viewer); model konseptual batch v0.3 disetujui melalui ADR-014 (DB-REC-01 s.d. DB-REC-05); rancangan teknis awal import/staging/API tersedia di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`, tetapi schema fisik final dan migration belum dibuat; kebijakan Guest-to-Cloud Import disetujui melalui ADR-019; presisi kuantitas/unit disetujui melalui ADR-015, kebijakan timezone/expiry melalui ADR-016, reversal/koreksi melalui ADR-017, serta konflik sinkronisasi melalui ADR-018.
+- Priority: P0; dependencies: TASK-001/TASK-002.
+- Deliverables: docs/DATABASE.md and docs/PHASE-0-TECHNICAL-BASELINE.md.
+- Status: DONE — physical field/type baseline, constraints, indexes, batch versioning, operation idempotency, import tables/staging/visibility, recovery and API contract baseline documented.
+- Boundary: no production SQL migration in Phase 0. TASK-402 creates versioned migrations after PRD restoration and implementation review.
 
 ### TASK-004 — GitHub Repository Setup
-- Priority: P0
-- Dependencies: TASK-001.
-- Can run in parallel: sebagian dengan TASK-002/003.
-- Blocking: kolaborasi dan implementasi terkelola.
-- Deliverable: struktur repo, README, dokumentasi, branch strategy.
-- Acceptance: struktur dan dokumen tersedia; branch strategy tercatat.
-- Status: DONE untuk struktur/dokumentasi. Branch protection belum diterapkan.
+- Priority: P0.
+- Deliverable: README, documentation layout and branch workflow.
+- Status: DONE for repository documentation baseline and documented main/feature-branch/PR workflow.
+- Deferred: branch protection/ruleset requires repository administration access and separate verification. App source scaffold belongs to Phase 2.
 
 ### TASK-005 — AI Agent Documentation Setup
-- Priority: P0
-- Dependencies: TASK-001 dan struktur repo.
-- Can run in parallel: setelah format task/checkpoint disepakati.
-- Blocking: kelanjutan lintas sesi dan pencatatan progress.
-- Deliverable: delapan file wajib di `docs/ai-agent/`.
-- Acceptance: konteks, roadmap, task, progress, architecture, decisions, changelog, test report dan checkpoint protocol tersedia.
-- Status: DONE.
+- Priority: P0.
+- Deliverable: context, roadmap, tasks, progress, architecture, decisions, changelog, test report and checkpoint protocol.
+- Status: DONE — canonical set maintained under docs/ai-agent/.
 
-### TASK-003 checkpoint — Guest Import technical design
-- Status: IN_PROGRESS — rancangan teknis awal dibuat di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`; belum ada SQL migration atau source-code implementation.
-- Deliverables: tabel import/staging/mapping/chunk/error, visibility gate, Workflow orchestration, API route proposal, Guest IndexedDB lock, retry/cancel/recovery flow.
-- Open: authorization role, image binary scope, retention, entitlement/size limits, actor provenance, final physical SQL and tests.
+## Phase 0 exit
+Technical design deliverables TASK-001 through TASK-005 are prepared. Overall Phase 0 status: CONDITIONAL / NOT FULLY CLOSED until canonical PRD v3.0 is restored and the gates listed in docs/PHASE-0-TECHNICAL-BASELINE.md are tracked. No application/backend implementation or production migration is claimed complete.
 
 ## Phase 1 — UI/UX Design in Figma
-TASK-101 sampai TASK-108: TODO. Lihat task breakdown resmi di PRD Part 7.
+TASK-101 through TASK-108: TODO. Follow the task breakdown in canonical PRD Part 7 after restoration.
 
 ## Phase 2–9
-TASK-201 sampai TASK-906: TODO. Nama dan ruang lingkup resmi mengikuti PRD Part 7; jangan mengganti ID/nama task tanpa revisi PRD.
+Follow canonical PRD Part 7. Do not invent or rename task IDs without updating the PRD.

@@ -293,3 +293,7 @@ Model konseptual batch pada blueprint ini telah disetujui melalui ADR-014. Bluep
 - Rancangan teknis awal tabel import, staging, visibility gate, API, dan recovery ada di `docs/GUEST-TO-CLOUD-IMPORT-DESIGN.md`; ini belum merupakan schema SQL/migration produksi.
 - Imported business rows akan memiliki `origin_import_id`; normal reads wajib melalui view/repository yang hanya menampilkan rows import berstatus `completed`.
 - Retention, authorization role, image binary transfer, dan actor-origin detail masih perlu finalisasi.
+
+
+## 16. Physical design baseline (2026-12-27)
+Physical field/type baseline, constraints, indexes, optimistic batch version, idempotency, import control tables, staging visibility, recovery and API contracts are consolidated in docs/PHASE-0-TECHNICAL-BASELINE.md. TASK-003 is DONE for Phase 0 planning only. No production SQL migration is approved or created; TASK-402 creates immutable migrations after PRD recovery and implementation review.

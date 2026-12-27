@@ -107,3 +107,10 @@
 - Menambahkan rancangan API, urutan materialisasi, Guest IndexedDB lock, failure reporting, retry, cancellation, dan recovery.
 - Memperbarui database blueprint, arsitektur, task, progress, dan konteks agent.
 - Belum membuat migration SQL atau mengubah source code aplikasi; TASK-002/TASK-003 tetap IN_PROGRESS.
+
+
+## 2026-12-27 — Phase 0 technical baseline review
+- Added docs/PHASE-0-TECHNICAL-BASELINE.md for physical data model, indexes, batch versioning, sync/API contract and Guest import recovery.
+- Added root README with repository purpose, source-of-truth documents and workflow.
+- Reconciled TASK-002/TASK-003 as complete for design deliverables only.
+- Recorded missing canonical PRD v3.0 as a blocking Phase 0 exit gate.

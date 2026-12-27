@@ -37,3 +37,12 @@ Keputusan dicatat sebagai ACCEPTED, PROPOSED, atau OPEN. Perubahan keputusan har
 
 ## Aturan
 Tidak ada PROPOSED/OPEN yang boleh diperlakukan sebagai keputusan final atau requirement yang sudah disetujui. Perbarui status hanya setelah persetujuan eksplisit.
+
+
+## Phase 0 technical baseline review — 2026-12-27
+- Physical data/API/import design consolidated in docs/PHASE-0-TECHNICAL-BASELINE.md.
+- Recommended production topology: Cloudflare Pages static PWA + Workers API + D1 + Workflows. Recommendation only; no service provisioned and plan limits/pricing require verification.
+- Batch optimistic concurrency uses monotonically increasing item_batches.version; cloud mutations supply expected versions and server validates/commits atomically.
+- Import visibility uses origin_import_id and mandatory read visibility gate; one transition to completed activates all verified rows.
+- Canonical PRD v3.0 is absent from inspected main tree; restore it, do not reconstruct from summaries.
+- Household entitlements, import initiator role, image binary scope and retention remain gates before related implementation.

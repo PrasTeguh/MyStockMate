@@ -230,3 +230,7 @@ Kebijakan produk mengikuti ADR-019. Rancangan teknis awal berada di `docs/GUEST-
 - Tidak menambah Queues atau Durable Objects untuk tahap awal; evaluasi ulang hanya jika load test membuktikan kebutuhan.
 
 Rancangan ini belum menjadi implementasi produksi. Detail role import, image binary, retention, actor provenance, schema SQL, dan kontrak API masih harus ditutup sebelum migration.
+
+
+## Phase 0 technical baseline (2026-12-27)
+The consolidated architecture, local/offline data flow, Workers/D1 boundary, import Workflow, API and exit gates are in docs/PHASE-0-TECHNICAL-BASELINE.md. TASK-002 is DONE for design deliverables only; no runtime implementation is claimed. Production hosting recommendation: Cloudflare Pages static PWA plus Workers API, D1 and Workflows; not provisioned. Auth provider, import initiator role, entitlements and current plan limits remain gates.
