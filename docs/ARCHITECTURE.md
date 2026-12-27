@@ -132,6 +132,7 @@ Backend harus:
 - Reversal Stock Out mengembalikan kuantitas ke batch asal, termasuk batch yang kini expired.
 - Reversal Adjustment menerapkan delta kebalikan pada saldo saat ini, bukan memulihkan snapshot lama.
 - Reversal dilacak kumulatif per batch entry asal, dibatasi agar tidak berlebih, dan wajib idempotent (ADR-017).
+- Konflik sinkronisasi Household Cloud mengikuti strategi Hybrid, validasi server, bounded retry, dan catatan konflik sesuai ADR-018.
 - Di IndexedDB, mutasi batch, header, entries, dan outbox harus berada dalam satu readwrite transaction. Di D1, mutasi dan ledger harus atomik.
 - Untuk MVP, agregat stok item dihitung dari batch; tidak ada `items.quantity` agregat yang dapat diedit (ADR-014).
 - Batch tanpa expiry ditempatkan setelah batch bertanggal pada FEFO otomatis. Status expired dihitung dinamis menurut ADR-016: Guest memakai timezone lokal perangkat; Cloud memakai timezone IANA yang ditetapkan pada Household. Batch dengan `expiry_date` hari ini tetap valid sepanjang hari kalender lokal tersebut dan expired mulai hari berikutnya.
@@ -156,7 +157,7 @@ Backend harus:
 5. Client menandai operasi yang diakui; kegagalan sementara tetap antre dengan retry/backoff.
 6. Konflik bisnis masuk status yang dapat direkonsiliasi; jangan diam-diam menimpa data.
 
-Strategi konflik final belum ditetapkan. Jangan mengasumsikan last-write-wins untuk kuantitas stok. Pertimbangkan transaksi append-only dan rekalkulasi saldo, dengan aturan koreksi/adjustment yang eksplisit.
+Strategi konflik sinkronisasi ditetapkan melalui ADR-018. Server memvalidasi operasi terhadap saldo/versi terkini; urutan commit server menjadi acuan, bukan timestamp perangkat. Tidak menggunakan last-write-wins untuk kuantitas stok. Strategi resolusi Hybrid hanya melakukan retry otomatis jika operasi tetap mempertahankan maksud pengguna. Stock Out multi-batch all-or-nothing; perubahan jumlah/alokasi dan konflik Adjustment memerlukan konfirmasi pengguna. Operasi yang ditolak tetap menjadi catatan konflik dan diselesaikan melalui transaksi baru.
 
 Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkronisasi data. Jangan menjanjikan eksekusi background yang tidak dijamin browser.
 
@@ -189,10 +190,9 @@ Service Worker menangani cache aplikasi, bukan menjadi satu-satunya mesin sinkro
 - Model household cloud, klaim/impor data Guest, dan pemetaan local_space ke akun/household.
 - Model household lokal vs household cloud.
 - Kontrak API dan strategi autentikasi.
-- Kebijakan konflik kuantitas.
+- Detail token/version, kontrak API, retensi outbox/idempotency, dan UX resolusi konflik (kebijakan produk telah ditetapkan ADR-018).
 - Strategi upload/cache gambar.
 - Target hosting frontend produksi.
-- Kebijakan retry, batas batch, dan retensi outbox.
 
 ## 11. Kriteria penerimaan TASK-002
 

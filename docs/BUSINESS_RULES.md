@@ -102,3 +102,17 @@ Mengikuti ADR-011 dan ADR-012:
 ## 9. Status keputusan
 
 Aturan di atas telah disetujui sebagai baseline bisnis MVP. Detail implementasi seperti format kode batch, zona waktu, dan desain migrasi schema tetap perlu ditetapkan pada TASK-003/TASK-301 sebelum implementasi produksi. Presisi kuantitas dan katalog satuan telah ditetapkan melalui ADR-015.
+
+
+## 10. Sinkronisasi stok multi-device (ADR-018)
+
+- Untuk Household Cloud, server adalah sumber kebenaran saldo dan hasil transaksi; Guest Mode tetap lokal.
+- Operasi offline cloud masuk outbox dengan status `pending_sync`. Server memvalidasi setiap operasi terhadap saldo/versi batch terkini; urutan commit server menentukan operasi yang diterima, bukan timestamp perangkat.
+- Strategi resolusi adalah Hybrid: retry otomatis hanya untuk kegagalan sementara atau operasi yang tetap valid tanpa mengubah maksud pengguna. Perubahan jumlah, batch, alokasi, baseline Adjustment, atau reversal parsial memerlukan peninjauan dan konfirmasi pengguna.
+- Stock Out divalidasi terhadap saldo terbaru. Jika tidak cukup, seluruh operasi ditolak; Stock Out multi-batch all-or-nothing. Jumlah dan alokasi tidak boleh diubah diam-diam.
+- Adjustment ditolak bila baseline saldo/versi batch berubah sejak pengguna membuatnya; pengguna harus memeriksa stok fisik dan membuat transaksi baru.
+- Reversal divalidasi ulang berdasarkan ADR-017; reversal parsial atau perubahan tindakan memerlukan konfirmasi.
+- Retry sementara maksimal 5 percobaan per rangkaian dengan exponential backoff + jitter (jadwal dasar sekitar 2, 4, 8, 16, 32 detik). HTTP 429 mengikuti `Retry-After`. Setelah batas tercapai, operasi tetap tersimpan dan menunggu pemicu sinkronisasi berikutnya.
+- Semua retry menggunakan `operation_id` dan payload yang sama. Server menjamin idempotensi dan operasi yang hasilnya belum diketahui harus diperiksa berdasarkan `operation_id`.
+- Operasi yang ditolak karena konflik bisnis dipertahankan sebagai catatan konflik/audit; transaksi asli tidak diedit atau dihapus. Penyelesaian dilakukan melalui transaksi baru dengan `operation_id` baru setelah pengguna meninjau dan mengonfirmasi.
+- Mutasi batch, transaction header/entries, dan acknowledgement idempotency harus atomik di server. Perincian kebijakan ada di `docs/ADR-018-SYNC-CONFLICT-POLICY.md`.

@@ -18,3 +18,13 @@ Backend: API route → authentication/authorization → validation/domain servic
 
 ## Status
 Proposal Phase 0. Belum menjadi implementasi backend dan menunggu keputusan terbuka pemilik produk.
+
+
+## Kebijakan sinkronisasi stok (ADR-018)
+- Cloud server adalah sumber kebenaran; tidak menggunakan last-write-wins berdasarkan timestamp perangkat.
+- Resolusi Hybrid: retry otomatis hanya untuk kegagalan sementara/operasi yang tetap valid tanpa mengubah maksud pengguna.
+- Maksimal 5 retry per rangkaian dengan exponential backoff + jitter; HTTP 429 mengikuti Retry-After.
+- Semua retry menggunakan operation_id yang sama; operasi yang hasilnya belum diketahui diperiksa sebelum tindakan lain.
+- Konflik bisnis ditolak; jumlah/alokasi tidak diubah diam-diam. Operasi yang ditolak dipertahankan dan diselesaikan melalui transaksi baru.
+- Stock Out multi-batch all-or-nothing; validasi, mutasi batch, ledger, dan acknowledgement idempotency atomik.
+- Detail kebijakan: `docs/ADR-018-SYNC-CONFLICT-POLICY.md`.

@@ -2,7 +2,7 @@
 
 - Versi: 0.5 — model batch, satuan kuantitas, dan kebijakan timezone disetujui secara konseptual
 - Status: MODEL KONSEPTUAL DISETUJUI (ADR-014 dan ADR-015); detail schema fisik dan migration produksi masih menunggu keputusan teknis terbuka.
-- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-017, dan `docs/BUSINESS_RULES.md`.
+- Sumber: PRD MyStockMate v3.0, ADR-009 s.d. ADR-018, dan `docs/BUSINESS_RULES.md`.
 
 ## 1. Tujuan dan prinsip
 
@@ -216,8 +216,8 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 
 - Di IndexedDB, satu readwrite transaction harus mencakup pembaruan batch, penulisan header transaction, seluruh batch entries, dan outbox lokal jika operasi cloud perlu disinkronkan.
 - Di D1, perubahan batch, header, entries, dan acknowledgement idempotency harus dilakukan dalam satu unit transaksi yang konsisten.
-- Untuk operasi offline dari beberapa perangkat, server tetap menjadi otoritas validasi saldo saat menerima operasi. Konflik tidak boleh diselesaikan dengan last-write-wins.
-- Perlu aturan konflik/sinkronisasi stok yang eksplisit sebelum TASK-602/603.
+- Untuk operasi offline dari beberapa perangkat, server menjadi otoritas validasi saldo; operasi diproses berdasarkan urutan commit server, bukan timestamp perangkat. Konflik mengikuti strategi Hybrid, bounded retry, idempotency, dan penanganan konflik ADR-018.
+- Validasi saldo/versi, mutasi batch, ledger, dan acknowledgement idempotency harus atomik. Stock Out multi-batch bersifat all-or-nothing.
 
 ## 10. Rencana migrasi
 
@@ -236,14 +236,24 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - Akumulasi reversal per batch entry tidak boleh melampaui kuantitas yang dapat dibalik; operasi reversal harus idempotent.
 - Perubahan saldo, reversal header/entries, validasi saldo, dan outbox harus atomik. Detail lengkap di ADR-017.
 
-## 12. Hal yang masih terbuka
+## 12. Kebijakan konflik sinkronisasi (ADR-018)
 
-1. Kebijakan konflik sync untuk transaksi stok offline bersamaan.
-2. Model import Guest-to-cloud dan entitlement.
-3. Jenis transaksi tambahan: waste, return, purchase.
-4. Strategi kategori bawaan global vs per Household.
-5. Retensi transaksi, outbox, dan audit.
-6. Apakah/kapan agregat saldo item perlu cache untuk performa.
+- Server Cloud menjadi sumber kebenaran; transaksi divalidasi terhadap saldo/versi terkini dan urutan commit server, bukan timestamp perangkat.
+- Strategi resolusi Hybrid: retry otomatis hanya jika aman dan tidak mengubah maksud transaksi; perubahan jumlah/alokasi/baseline memerlukan tindakan serta konfirmasi pengguna.
+- Bounded retry maksimal 5 percobaan per rangkaian dengan exponential backoff + jitter (jadwal dasar 2, 4, 8, 16, 32 detik); HTTP 429 mengikuti `Retry-After`. Setelah batas tercapai, operasi tetap di outbox menunggu pemicu berikutnya.
+- Semua retry memakai `operation_id` dan payload yang sama. Operasi yang hasilnya belum diketahui diperiksa berdasarkan `operation_id` sebelum tindakan lain.
+- Stock Out multi-batch all-or-nothing. Konflik bisnis ditolak, tidak di-retry otomatis, dan tidak mengubah jumlah/alokasi diam-diam.
+- Operasi yang ditolak dipertahankan sebagai catatan konflik; penyelesaian menggunakan transaksi baru dengan `operation_id` baru.
+- Status konseptual: `pending_sync`, `syncing`, `retry_wait`, `synced`, `conflict`, `failed`. Detail implementasi mengikuti ADR-018.
+
+## 13. Hal yang masih terbuka
+
+1. Model import Guest-to-cloud dan entitlement.
+2. Jenis transaksi tambahan: waste, return, purchase.
+3. Strategi kategori bawaan global vs per Household.
+4. Retensi transaksi, outbox, audit, dan record idempotency.
+5. Apakah/kapan agregat saldo item perlu cache untuk performa.
+6. Detail schema fisik, token/version, kontrak API, dan relasi operasi konflik dengan transaksi pengganti.
 
 ## 13. Kriteria penerimaan TASK-003
 
@@ -253,8 +263,8 @@ Index final divalidasi terhadap query nyata dan EXPLAIN.
 - [x] Constraint stok non-negatif dan atomisitas dijelaskan.
 - [x] Presisi kuantitas dan katalog unit ditetapkan melalui ADR-015.
 - [x] Kebijakan timezone dan tanggal kedaluwarsa ditetapkan melalui ADR-016.
-- [x] Reversal edge cases ditetapkan melalui ADR-017.
-- [ ] Sync conflict ditetapkan.
+- [x] Reversal edge cases ditetapkan melalui ADR-017; kebijakan konflik sync ditetapkan melalui ADR-018.
+- [x] Sync conflict ditetapkan melalui ADR-018.
 - [ ] Model import Guest-to-cloud dan entitlement diselesaikan.
 - [x] Model konseptual batch dan lima rekomendasi DB-REC-01 s.d. DB-REC-05 disetujui Product Owner (ADR-014).
 - [ ] Detail schema fisik, sync conflict, dan import mapping diselesaikan sebelum migration produksi.

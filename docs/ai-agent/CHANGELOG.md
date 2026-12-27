@@ -87,3 +87,13 @@
 - Menetapkan batas kumulatif reversal per batch entry, idempotensi, dan atomisitas.
 - Menambahkan `docs/ADR-017-REVERSAL-AND-CORRECTION.md`; memperbarui database, aturan bisnis, arsitektur, review, decisions, progress, dan tasks.
 - TASK-003 tetap IN_PROGRESS; konflik sync, import mapping/entitlement, dan schema fisik masih terbuka.
+
+
+## 2026-12-27 — Multi-device stock sync conflict policy (ADR-018)
+- Pemilik produk menyetujui strategi resolusi Hybrid untuk konflik sinkronisasi stok multi-device.
+- Menetapkan server Cloud sebagai sumber kebenaran, validasi berdasarkan saldo/versi terkini dan urutan commit server, bukan timestamp perangkat.
+- Menetapkan bounded retry maksimal 5 percobaan per rangkaian dengan exponential backoff + jitter; HTTP 429 mengikuti Retry-After.
+- Menetapkan idempotency melalui operation_id, Stock Out multi-batch all-or-nothing, dan konfirmasi pengguna bila jumlah/alokasi/baseline perlu berubah.
+- Operasi yang ditolak dipertahankan sebagai catatan konflik dan diselesaikan melalui transaksi baru.
+- Menambahkan `docs/ADR-018-SYNC-CONFLICT-POLICY.md`; memperbarui database blueprint, aturan bisnis, arsitektur, decisions, progress, dan tasks.
+- TASK-003 tetap IN_PROGRESS karena import mapping dan detail schema fisik/teknis masih terbuka.

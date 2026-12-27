@@ -5,7 +5,7 @@
 - Current Task: Penyelesaian keputusan teknis terbuka TASK-002 dan TASK-003
 
 ## Ringkasan
-Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; model database batch v0.3 disetujui secara konseptual melalui ADR-014; presisi kuantitas dan katalog satuan integer disetujui melalui ADR-015; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016; reversal/koreksi disetujui melalui ADR-017.
+Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; scope MVP telah disetujui sebagai subset Free Plan. Guest Mode tanpa login disetujui (ADR-009). Saat login pertama kali, pengguna memilih import/migrasi data Guest ke cloud atau mulai dari cloud kosong; tidak ada merge otomatis (ADR-010). Model akun-Household many-to-many disetujui melalui ADR-011. Model permission Household disederhanakan menjadi tiga role (Owner, Member, Viewer) melalui ADR-012, berlaku pada Free dan Premium. Aturan bisnis inti stok/batch telah disetujui melalui ADR-013; proposal arsitektur dan database sedang diselaraskan; model database batch v0.3 disetujui secara konseptual melalui ADR-014; presisi kuantitas dan katalog satuan integer disetujui melalui ADR-015; kebijakan timezone dan tanggal kedaluwarsa disetujui melalui ADR-016; reversal/koreksi disetujui melalui ADR-017; kebijakan konflik sinkronisasi multi-device disetujui melalui ADR-018.
 
 ## Task selesai
 - [x] TASK-001 — PRD Analysis.
@@ -14,7 +14,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 
 ## Sedang dikerjakan
 - [ ] TASK-002 — Technical Architecture: proposal tersedia; model relasi Household (ADR-011) dan tiga role dasar (ADR-012) disetujui; detail entitlement/batas keanggotaan dan aturan domain masih terbuka.
-- [ ] TASK-003 — Database Planning: model konseptual batch v0.3 dan DB-REC-01 s.d. DB-REC-05 disetujui melalui ADR-014; detail schema fisik, sync conflict, dan import mapping masih terbuka; reversal/koreksi telah ditetapkan melalui ADR-017.
+- [ ] TASK-003 — Database Planning: model konseptual batch v0.3 dan DB-REC-01 s.d. DB-REC-05 disetujui melalui ADR-014; detail schema fisik dan import mapping masih terbuka; reversal/koreksi telah ditetapkan melalui ADR-017 dan sync conflict melalui ADR-018.
 
 ## Berikutnya
 1. Pemilik produk meninjau pertanyaan teknis terbuka di `docs/PRD_ANALYSIS.md`.
@@ -27,7 +27,7 @@ Phase 0 belum selesai penuh. Analisis PRD dan dokumentasi agent sudah dibuat; sc
 - Guest Mode dan onboarding Guest-to-cloud telah diputuskan (ADR-009/010); model relasi akun-Household diputuskan melalui ADR-011 dan role dasar melalui ADR-012. Konflik import serta detail entitlement/batas keanggotaan masih terbuka.
 - Model expiry per batch dan FEFO telah diputuskan melalui ADR-013/014; kebijakan timezone dan batas hari expiry ditetapkan melalui ADR-016.
 - Aturan transaksi dan stok negatif telah disetujui melalui ADR-013; presisi kuantitas dan katalog unit telah diputuskan melalui ADR-015.
-- Konflik sinkronisasi belum ditetapkan.
+- Konflik sinkronisasi telah ditetapkan melalui ADR-018; detail implementasi teknis, token/version, kontrak API, dan retensi tetap terbuka.
 - Hosting frontend produksi belum dipilih.
 - Batas Free dan harga Premium masih hipotesis PRD.
 
@@ -64,3 +64,10 @@ CHECKPOINT — REVERSAL-AND-CORRECTION-DECISION-APPROVED
 - Status: IN_PROGRESS; aturan reversal/koreksi disetujui melalui ADR-017.
 - Keputusan: Stock In dibalik dengan pengurangan batch asal (penuh bila saldo cukup, parsial bila dikonfirmasi); Stock Out dikembalikan ke batch asal; Adjustment dibalik dengan delta kebalikan pada saldo saat ini. Reversal kumulatif per batch entry dibatasi dan idempotent.
 - Next: selesaikan kebijakan konflik sync, import mapping/entitlement, dan detail schema fisik sebelum migration produksi.
+
+
+CHECKPOINT — SYNC-CONFLICT-POLICY-APPROVED
+- Task: TASK-003 — Database Planning; sinkron dengan TASK-002 — Technical Architecture.
+- Status: IN_PROGRESS; kebijakan konflik sinkronisasi stok multi-device disetujui melalui ADR-018.
+- Keputusan: server Cloud sebagai sumber kebenaran; resolusi Hybrid; bounded retry maksimal 5 percobaan per rangkaian dengan exponential backoff + jitter; idempotency memakai operation_id; Stock Out multi-batch all-or-nothing; operasi konflik dipertahankan dan diselesaikan melalui transaksi baru.
+- Next: selesaikan import mapping/entitlement, detail schema fisik, token/version, kontrak API, dan retensi sebelum implementasi sinkronisasi produksi.
